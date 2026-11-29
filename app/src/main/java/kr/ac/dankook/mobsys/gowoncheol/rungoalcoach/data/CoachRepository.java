@@ -1,0 +1,309 @@
+package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data;
+
+import android.content.Context;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Difficulty;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.DifficultySignal;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.FeedbackJudge;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.FeedbackNote;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.MissReason;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Phase;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.PlanRequest;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.PlannedWorkout;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.RaceDistance;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.TrainingHistory;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Vdot;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WeeklyFeedback;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WeeklyPlan;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WeeklyPlanner;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutResult;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutType;
+
+/**
+ * DB와 core 로직을 잇는다. 모든 메서드는 DB를 쓰므로 메인 스레드가 아닌 곳에서 부른다.
+ */
+public final class CoachRepository {
+
+    private final AppDatabase db;
+    private final CoachDao dao;
+
+    public CoachRepository(Context context) {
+        this.db = AppDatabase.get(context);
+        this.dao = db.dao();
+    }
+
+    public static LocalDate monday(LocalDate date) {
+        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    }
+
+    // ---- 목표 ----
+
+    /** 저장된 목표. 없으면 null. */
+    public GoalEntity goal() {
+        return dao.goal();
+    }
+
+    /**
+     * 목표를 저장한다. 이번 주부터의 계획과 피드백은 지우고 새 목표로 다시 만든다.
+     * 지난 계획과 훈련 결과는 그대로 둔다.
+     */
+    public void saveGoal(GoalEntity goal, LocalDate today) {
+        db.runInTransaction(() -> {
+            GoalEntity old = dao.goal();
+            boolean sameRace = old != null
+                    && old.raceDistance.equals(goal.raceDistance)
+                    && old.raceDateEpochDay == goal.raceDateEpochDay;
+            goal.id = 1;
+            goal.programStartEpochDay = sameRace ? old.programStartEpochDay : today.toEpochDay();
+            dao.saveGoal(goal);
+            long thisWeek = monday(today).toEpochDay();
+            dao.deleteWorkoutsFrom(thisWeek);
+            dao.deletePlansFrom(thisWeek);
+            dao.deleteFeedbackFrom(thisWeek);
+        });
+    }
+
+    public static Set<DayOfWeek> daysFromMask(int mask) {
+        Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
+        for (DayOfWeek d : DayOfWeek.values()) {
+            if ((mask & (1 << (d.getValue() - 1))) != 0) {
+                days.add(d);
+            }
+        }
+        return days;
+    }
+
+    public static int maskFromDays(Set<DayOfWeek> days) {
+        int mask = 0;
+        for (DayOfWeek d : days) {
+            mask |= 1 << (d.getValue() - 1);
+        }
+        return mask;
+    }
+
+    // ---- 계획 ----
+
+    /**
+     * 그 주의 계획. 저장된 계획이 없으면 만든다.
+     * 목표가 없거나 대회가 끝난 주면 null.
+     */
+    public WeeklyPlan planForWeek(LocalDate weekStart, LocalDate today) {
+        WeeklyPlan stored = storedPlan(weekStart);
+        if (stored != null) {
+            return stored;
+        }
+        GoalEntity goal = dao.goal();
+        if (goal == null) {
+            return null;
+        }
+        LocalDate raceDate = LocalDate.ofEpochDay(goal.raceDateEpochDay);
+        if (weekStart.isAfter(monday(raceDate))) {
+            return null;
+        }
+        LocalDate programStart = LocalDate.ofEpochDay(goal.programStartEpochDay);
+        LocalDate planDate = weekStart.isBefore(today) ? today : weekStart;
+        if (planDate.isBefore(programStart)) {
+            planDate = programStart;
+        }
+        if (planDate.isAfter(weekStart.plusDays(6))) {
+            // 이미 지난 주인데 계획이 없으면 새로 만들지 않는다.
+            return null;
+        }
+
+        TrainingHistory history = historyBefore(weekStart);
+        PlanRequest request = PlanRequest.builder()
+                .raceDistance(RaceDistance.valueOf(goal.raceDistance))
+                .raceDate(raceDate)
+                .programStart(programStart)
+                .planDate(planDate)
+                .availableDays(daysFromMask(goal.availableDaysMask))
+                .vdot(Vdot.fromRace(goal.pbMeters, goal.pbSeconds))
+                .usualWeeklyKm(goal.usualWeeklyKm)
+                .longestRecentKm(longestRecentKm(goal, planDate))
+                .history(history)
+                .build();
+        WeeklyPlan plan = WeeklyPlanner.plan(request);
+        savePlan(plan, history);
+        return plan;
+    }
+
+    /** 이 주보다 앞선 가장 최근 계획의 피드백에서 다음 주 요약을 꺼낸다. 판정 전이면 지금 판정한다. */
+    private TrainingHistory historyBefore(LocalDate weekStart) {
+        PlanEntity previous = dao.planBefore(weekStart.toEpochDay());
+        if (previous == null) {
+            return null;
+        }
+        FeedbackEntity feedback = dao.feedback(previous.weekStartEpochDay);
+        if (feedback == null) {
+            judgeWeek(LocalDate.ofEpochDay(previous.weekStartEpochDay));
+            feedback = dao.feedback(previous.weekStartEpochDay);
+        }
+        return feedback != null && feedback.nextHistory != null
+                ? feedback.nextHistory.toHistory() : null;
+    }
+
+    /** 최근 30일 최장 거리: 목표 설정 때 입력한 값(30일 이내일 때)과 완료한 결과 중 큰 값. */
+    private double longestRecentKm(GoalEntity goal, LocalDate planDate) {
+        long from = planDate.minusDays(30).toEpochDay();
+        double longest = 0;
+        if (goal.programStartEpochDay >= from) {
+            longest = goal.longestRecentKm;
+        }
+        Double completed = dao.longestCompleted(from, planDate.toEpochDay());
+        if (completed != null) {
+            longest = Math.max(longest, completed);
+        }
+        return longest;
+    }
+
+    private WeeklyPlan storedPlan(LocalDate weekStart) {
+        PlanEntity p = dao.plan(weekStart.toEpochDay());
+        if (p == null) {
+            return null;
+        }
+        List<PlannedWorkout> workouts = new ArrayList<>();
+        for (WorkoutEntity w : dao.workouts(p.weekStartEpochDay)) {
+            workouts.add(PlannedWorkout.restore(LocalDate.ofEpochDay(w.dateEpochDay),
+                    WorkoutType.valueOf(w.type), w.distanceKm, w.durationMin,
+                    w.paceFastSecPerKm, w.paceSlowSecPerKm, w.warmupMin, w.tempoKm,
+                    w.cruiseRepKm, w.intervalStage, w.intervalRepMeters, w.intervalReps,
+                    w.recoveryMeters, w.recoverySec));
+        }
+        return WeeklyPlan.restore(weekStart, Phase.valueOf(p.phase), p.baseVolumeKm,
+                workouts, p.partialWeek);
+    }
+
+    private void savePlan(WeeklyPlan plan, TrainingHistory inputHistory) {
+        db.runInTransaction(() -> {
+            PlanEntity p = new PlanEntity();
+            p.weekStartEpochDay = plan.weekStart().toEpochDay();
+            p.phase = plan.phase().name();
+            p.baseVolumeKm = plan.baseVolumeKm();
+            p.partialWeek = plan.isPartialWeek();
+            p.inputHistory = HistoryColumns.from(inputHistory);
+            dao.savePlan(p);
+
+            List<WorkoutEntity> rows = new ArrayList<>();
+            for (PlannedWorkout w : plan.workouts()) {
+                WorkoutEntity e = new WorkoutEntity();
+                e.weekStartEpochDay = p.weekStartEpochDay;
+                e.dateEpochDay = w.date().toEpochDay();
+                e.type = w.type().name();
+                e.distanceKm = w.distanceKm();
+                e.durationMin = w.durationMin();
+                e.paceFastSecPerKm = w.paceFastSecPerKm();
+                e.paceSlowSecPerKm = w.paceSlowSecPerKm();
+                e.warmupMin = w.warmupMin();
+                e.tempoKm = w.tempoKm();
+                e.cruiseRepKm = w.cruiseRepKm();
+                e.intervalStage = w.intervalStage();
+                e.intervalRepMeters = w.intervalRepMeters();
+                e.intervalReps = w.intervalReps();
+                e.recoveryMeters = w.recoveryMeters();
+                e.recoverySec = w.recoverySec();
+                rows.add(e);
+            }
+            dao.insertWorkouts(rows);
+        });
+    }
+
+    // ---- 결과 ----
+
+    /** 그날 결과. 미입력이면 null. */
+    public WorkoutResult result(LocalDate date) {
+        return toResult(dao.result(date.toEpochDay()));
+    }
+
+    /** 결과를 저장한다. result가 null이면 그날 기록을 지운다. */
+    public void saveResult(LocalDate date, WorkoutResult result, LocalDate today) {
+        db.runInTransaction(() -> {
+            if (result == null) {
+                dao.deleteResult(date.toEpochDay());
+            } else {
+                ResultEntity e = new ResultEntity();
+                e.dateEpochDay = date.toEpochDay();
+                e.completed = result.isCompleted();
+                e.distanceKm = result.distanceKm();
+                e.durationSec = result.durationSec();
+                e.difficulty = result.difficulty() != null ? result.difficulty().name() : null;
+                e.missReason = result.missReason() != null ? result.missReason().name() : null;
+                dao.saveResult(e);
+            }
+            // 이 주의 판정과 미리 만든 다음 주 이후 계획은 바뀐 기록으로 다시 만든다.
+            // 이미 시작한 이번 주 계획은 남겨 둔다.
+            long weekStart = monday(date).toEpochDay();
+            long firstReplan = Math.max(weekStart, monday(today).toEpochDay()) + 7;
+            dao.deleteFeedbackFrom(weekStart);
+            dao.deleteWorkoutsFrom(firstReplan);
+            dao.deletePlansFrom(firstReplan);
+        });
+    }
+
+    private List<WorkoutResult> resultsOfWeek(LocalDate weekStart) {
+        List<WorkoutResult> list = new ArrayList<>();
+        for (ResultEntity e : dao.results(weekStart.toEpochDay(), weekStart.plusDays(6).toEpochDay())) {
+            list.add(toResult(e));
+        }
+        return list;
+    }
+
+    private static WorkoutResult toResult(ResultEntity e) {
+        if (e == null) {
+            return null;
+        }
+        LocalDate date = LocalDate.ofEpochDay(e.dateEpochDay);
+        if (e.completed) {
+            return WorkoutResult.completed(date, e.distanceKm, e.durationSec,
+                    e.difficulty != null ? Difficulty.valueOf(e.difficulty) : null);
+        }
+        return WorkoutResult.missed(date,
+                e.missReason != null ? MissReason.valueOf(e.missReason) : MissReason.EXTERNAL);
+    }
+
+    // ---- 피드백 ----
+
+    /** 그 주를 지금까지의 기록으로 판정하고 저장한다. 계획이 없으면 null. */
+    public WeeklyFeedback judgeWeek(LocalDate weekStart) {
+        PlanEntity p = dao.plan(weekStart.toEpochDay());
+        WeeklyPlan plan = storedPlan(weekStart);
+        if (p == null || plan == null) {
+            return null;
+        }
+        FeedbackEntity previous = dao.feedback(weekStart.minusWeeks(1).toEpochDay());
+        DifficultySignal previousSignal = previous != null && previous.signal != null
+                ? DifficultySignal.valueOf(previous.signal) : null;
+
+        WeeklyFeedback feedback = FeedbackJudge.judgeWithPreviousSignal(
+                plan, resultsOfWeek(weekStart), previousSignal);
+        TrainingHistory inputHistory = p.inputHistory != null ? p.inputHistory.toHistory() : null;
+        TrainingHistory next = TrainingHistory.next(plan, feedback, inputHistory);
+
+        FeedbackEntity e = new FeedbackEntity();
+        e.weekStartEpochDay = weekStart.toEpochDay();
+        e.adjustment = feedback.adjustment().name();
+        e.basis = feedback.basis().name();
+        StringBuilder notes = new StringBuilder();
+        for (FeedbackNote n : feedback.notes()) {
+            if (notes.length() > 0) {
+                notes.append(',');
+            }
+            notes.append(n.name());
+        }
+        e.notes = notes.toString();
+        e.signal = feedback.signal().name();
+        e.completionRate = feedback.completionRate();
+        e.plannedKm = feedback.plannedKm();
+        e.actualKm = feedback.actualKm();
+        e.nextHistory = HistoryColumns.from(next);
+        dao.saveFeedback(e);
+        return feedback;
+    }
+}

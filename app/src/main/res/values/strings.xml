@@ -1,3 +1,163 @@
 <resources>
     <string name="app_name">Run Goal Coach</string>
+
+    <!-- 공통 -->
+    <string name="disclaimer">이 계획은 목표 달성을 보장하지 않아요. 몸 상태를 먼저 살피세요.</string>
+    <string name="date_format">%1$d년 %2$d월 %3$d일</string>
+    <string name="week_range">%1$d. %2$d. %3$d ~ %4$d. %5$d</string>
+    <string name="loading">불러오는 중…</string>
+
+    <!-- 요일 -->
+    <string name="day_mon">월</string>
+    <string name="day_tue">화</string>
+    <string name="day_wed">수</string>
+    <string name="day_thu">목</string>
+    <string name="day_fri">금</string>
+    <string name="day_sat">토</string>
+    <string name="day_sun">일</string>
+
+    <!-- 목표 설정 -->
+    <string name="goal_title">대회 목표 설정</string>
+    <string name="goal_race_distance">대회 거리</string>
+    <string name="race_10k">10km</string>
+    <string name="race_half">하프</string>
+    <string name="goal_race_date">대회 날짜</string>
+    <string name="goal_target_time">목표 기록</string>
+    <string name="goal_target_time_hint">예: 49:59 또는 1:55:00</string>
+    <string name="goal_pb_distance">개인 최고 기록(PB) 거리</string>
+    <string name="pb_5k">5km</string>
+    <string name="goal_pb_time">PB 기록</string>
+    <string name="goal_pb_time_hint">예: 28:52</string>
+    <string name="goal_pb_date">PB 기록 날짜</string>
+    <string name="goal_weekly_km">평소 주간 거리 (km)</string>
+    <string name="goal_longest_km">최근 30일 동안 가장 길게 뛴 거리 (km)</string>
+    <string name="goal_days">훈련 가능 요일</string>
+    <string name="goal_pick_date">날짜 선택</string>
+    <string name="goal_save">주간 계획 만들기</string>
+    <string name="goal_check_title">목표 확인</string>
+    <string name="goal_start">이대로 시작</string>
+    <string name="goal_edit">목표 수정</string>
+    <string name="grade_realistic">현실적인 목표예요.</string>
+    <string name="grade_challenging">도전적인 목표예요.</string>
+    <string name="grade_too_aggressive">남은 기간에 비해 무리한 목표예요.</string>
+    <string name="goal_recommended">추천 목표 기록: %1$s</string>
+    <string name="goal_half_caution">짧은 거리 기록으로 예측해서 실제보다 빠르게 나올 수 있어요.</string>
+    <string name="goal_input_missing">모든 항목을 입력해 주세요.</string>
+    <string name="goal_time_format_error">기록은 분:초 또는 시:분:초로 입력해 주세요.</string>
+
+    <!-- 목표 입력 검사 -->
+    <string name="issue_race_too_soon">대회까지 기간이 너무 짧아요. 10km는 4주, 하프는 6주 이상 남아야 해요.</string>
+    <string name="issue_race_too_far">대회 날짜는 1년 이내로 정해 주세요.</string>
+    <string name="issue_goal_out_of_range">목표 기록이 범위를 벗어났어요. 10km는 30~120분, 하프는 1~4시간이에요.</string>
+    <string name="issue_goal_not_faster">목표 기록이 현재 예상 기록보다 빨라야 해요.</string>
+    <string name="issue_pb_out_of_range">PB 기록이 상식 범위를 벗어났어요.</string>
+    <string name="issue_pb_date_in_future">PB 날짜는 오늘 이전이어야 해요.</string>
+    <string name="issue_weekly_out_of_range">평소 주간 거리는 0~100km로 입력해 주세요.</string>
+    <string name="issue_longest_out_of_range">최근 최장 거리는 0~42km로 입력해 주세요.</string>
+    <string name="issue_longest_over_weekly">최근 최장 거리는 평소 주간 거리보다 클 수 없어요.</string>
+    <string name="issue_too_few_days">훈련 가능 요일을 2일 이상 골라 주세요.</string>
+    <string name="warn_pb_old">최근 기록이 아니라 계획이 맞지 않을 수 있어요.</string>
+    <string name="warn_half_two_days">하프는 주 3일 이상 훈련을 권장해요.</string>
+    <string name="warn_half_low_mileage">주간 거리가 적어요. 하프는 준비 기간을 충분히 두는 걸 권장해요.</string>
+
+    <!-- 이번 주 계획 -->
+    <string name="plan_title">이번 주 계획</string>
+    <string name="plan_total">계획 거리 %1$.1fkm</string>
+    <string name="plan_none">계획이 없어요. 목표를 설정하거나 대회 기간을 확인해 주세요.</string>
+    <string name="plan_prev">◀ 지난주</string>
+    <string name="plan_next">다음 주 ▶</string>
+    <string name="plan_feedback">주간 피드백</string>
+    <string name="plan_edit_goal">목표 수정</string>
+    <string name="plan_tap_hint">훈련을 누르면 결과를 입력할 수 있어요.</string>
+    <string name="phase_base">기초기</string>
+    <string name="phase_build">강화기</string>
+    <string name="phase_taper">테이퍼기</string>
+    <string name="phase_race_week">대회 주</string>
+    <string name="day_line">%1$s %2$d/%3$d  %4$s</string>
+
+    <!-- 훈련 유형과 처방 -->
+    <string name="type_easy">가벼운 달리기</string>
+    <string name="type_long">긴 거리 달리기</string>
+    <string name="type_tempo">지속주</string>
+    <string name="type_interval">인터벌</string>
+    <string name="type_rest">휴식</string>
+    <string name="type_race">대회</string>
+    <string name="detail_easy">%1$d분 (약 %2$.1fkm) · %3$s~%4$s/km</string>
+    <string name="detail_long">%1$.1fkm · %2$s~%3$s/km</string>
+    <string name="detail_tempo">준비운동 %1$d분 + 지속주 %2$.1fkm @ %3$s/km + 정리운동 %1$d분</string>
+    <string name="detail_tempo_cruise">준비운동 %1$d분 + 지속주 %2$.1fkm × %3$d회 @ %4$s/km (사이 1분 휴식) + 정리운동 %1$d분</string>
+    <string name="detail_interval">준비운동 %1$d분 + %2$dm × %3$d회 @ %4$s/km (1회 %5$s), 사이 %6$dm 조깅 (약 %7$s) + 정리운동 %1$d분</string>
+    <string name="detail_race">%1$.1fkm 대회</string>
+    <string name="detail_total">총 %1$.1fkm</string>
+
+    <!-- 결과 상태 -->
+    <string name="status_done">완료 · %1$s</string>
+    <string name="status_done_no_difficulty">완료</string>
+    <string name="status_missed">미완료 · %1$s</string>
+    <string name="status_unrecorded">미입력</string>
+
+    <!-- 훈련 결과 입력 -->
+    <string name="result_title">훈련 결과 입력</string>
+    <string name="result_done">완료</string>
+    <string name="result_missed">미완료</string>
+    <string name="result_distance">실제 거리 (km)</string>
+    <string name="result_time">실제 시간</string>
+    <string name="result_time_hint">예: 35:20</string>
+    <string name="result_difficulty">체감 난이도</string>
+    <string name="result_reason">미완료 이유</string>
+    <string name="result_save">저장</string>
+    <string name="result_clear">기록 지우기</string>
+    <string name="result_pick_status">완료 여부를 골라 주세요.</string>
+    <string name="result_pick_reason">미완료 이유를 골라 주세요.</string>
+    <string name="issue_distance">거리는 0.1~50km로 입력해 주세요.</string>
+    <string name="issue_time">시간은 1분~6시간으로 입력해 주세요.</string>
+    <string name="issue_pace">페이스가 3:00~12:00/km를 벗어났어요. 거리와 시간을 확인해 주세요.</string>
+
+    <!-- 체감 난이도 -->
+    <string name="difficulty_very_easy">매우 쉬움</string>
+    <string name="difficulty_easy">쉬움</string>
+    <string name="difficulty_moderate">적당</string>
+    <string name="difficulty_hard">어려움</string>
+    <string name="difficulty_very_hard">매우 어려움</string>
+
+    <!-- 미완료 이유 -->
+    <string name="reason_schedule">시간 부족 / 일정</string>
+    <string name="reason_burden">너무 힘듦 / 피로</string>
+    <string name="reason_pain">통증 / 부상 의심</string>
+    <string name="reason_external">날씨 / 기타</string>
+
+    <!-- 주간 피드백 -->
+    <string name="feedback_title">주간 피드백</string>
+    <string name="feedback_rate_label">훈련 완료율</string>
+    <string name="feedback_rate">%1$d%%</string>
+    <string name="feedback_rate_none">-</string>
+    <string name="feedback_count">계획 %1$d회 중 %2$d회 완료</string>
+    <string name="feedback_unrecorded">미입력 %1$d회</string>
+    <string name="feedback_distance">실제 %1$.1fkm / 계획 %2$.1fkm</string>
+    <string name="feedback_memo_label">이번 주 기록</string>
+    <string name="feedback_memo_none">특별히 힘들었거나 놓친 훈련이 없어요.</string>
+    <string name="memo_hard">%1$s요일 %2$s이(가) %3$s(으)로 기록됐어요.</string>
+    <string name="memo_missed">%1$s요일 %2$s 미완료 · %3$s</string>
+    <string name="feedback_next_label">다음 주 제안</string>
+    <string name="feedback_next_plan">다음 주 계획 보기</string>
+    <string name="feedback_none">판정할 계획이 없어요.</string>
+
+    <!-- 판정 문장 (docs/training-rules.md 10.2절) -->
+    <string name="basis_pain">통증 기록이 있어 다음 주는 거리를 20% 줄이고 질 훈련은 가벼운 달리기로 바꿔요.</string>
+    <string name="basis_strain">힘든 신호가 여러 번 있어 다음 주는 거리를 10% 줄이고 강도는 유지해요.</string>
+    <string name="basis_hard_signal">힘들었던 훈련이 있어서 다음 주는 강도를 높이지 않고 현재 수준을 유지해요.</string>
+    <string name="basis_all_comfortable">계획을 잘 소화했어요. 다음 주는 거리를 최대 10% 늘려요.</string>
+    <string name="basis_low_completion">다음 주는 강도를 높이지 않고 현재 수준을 유지해요.</string>
+    <string name="basis_insufficient_records">기록이 부족해요. 다음 주는 이번 주와 같은 수준으로 진행해요.</string>
+    <string name="basis_difficulty_missing">체감 난이도 기록이 빠져 있어 다음 주는 현재 수준을 유지해요.</string>
+    <string name="basis_taper">대회 전 테이퍼 기간이에요. 정해진 대로 훈련량을 줄여요.</string>
+    <string name="basis_partial_week">첫 주는 일부만 진행해서 다음 주는 같은 수준으로 진행해요.</string>
+
+    <!-- 추가 안내 (docs/training-rules.md 10.6절) -->
+    <string name="note_check_days">훈련 가능한 요일을 다시 확인해 보세요.</string>
+    <string name="note_pain">통증이 계속되면 운동을 쉬고 전문가와 상담하세요.</string>
+    <string name="note_ran_more">계획보다 많이 뛰었어요. 무리하지 않도록 주의하세요.</string>
+    <string name="note_record_difficulty">체감 난이도를 기록하면 더 정확하게 조정할 수 있어요.</string>
+    <string name="note_pace_faster">2주 연속 쉬웠어요. 페이스를 5초 빠르게 조정했어요. 기록 측정을 해 보세요.</string>
+    <string name="note_pace_slower">2주 연속 힘들었어요. 페이스를 5초 느리게 조정했어요.</string>
 </resources>
