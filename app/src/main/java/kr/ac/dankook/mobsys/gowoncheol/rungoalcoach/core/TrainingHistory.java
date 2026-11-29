@@ -62,6 +62,38 @@ public final class TrainingHistory {
         return b.build();
     }
 
+    public LocalDate lastWeekStart() {
+        return lastWeekStart;
+    }
+
+    public double lastBaseVolumeKm() {
+        return lastBaseVolumeKm;
+    }
+
+    public Adjustment lastAdjustment() {
+        return lastAdjustment;
+    }
+
+    public WorkoutType lastQualityType() {
+        return lastQualityType;
+    }
+
+    public int intervalStage() {
+        return intervalStage;
+    }
+
+    public int intervalReps() {
+        return intervalReps;
+    }
+
+    public Difficulty lastIntervalDifficulty() {
+        return lastIntervalDifficulty;
+    }
+
+    public double paceOffsetSec() {
+        return paceOffsetSec;
+    }
+
     public static Builder builder() {
         return new Builder();
     }

@@ -21,6 +21,16 @@ public final class FeedbackJudge {
      */
     public static WeeklyFeedback judge(WeeklyPlan plan, List<WorkoutResult> results,
                                        WeeklyFeedback previous) {
+        return judgeWithPreviousSignal(plan, results, previous != null ? previous.signal() : null);
+    }
+
+    /**
+     * 지난주 피드백 대신 지난주 난이도 신호만 받는다. DB에는 신호만 저장하면 된다.
+     *
+     * @param previousSignal 지난주 피드백의 signal(). 첫 주면 null.
+     */
+    public static WeeklyFeedback judgeWithPreviousSignal(WeeklyPlan plan, List<WorkoutResult> results,
+                                                         DifficultySignal previousSignal) {
         Map<LocalDate, WorkoutResult> byDate = new HashMap<>();
         for (WorkoutResult r : results) {
             byDate.put(r.date(), r);
@@ -139,7 +149,7 @@ public final class FeedbackJudge {
             signal = DifficultySignal.MOSTLY_HARD;
         }
         double paceChange = 0;
-        if (previous != null && previous.signal == signal) {
+        if (previousSignal == signal) {
             if (signal == DifficultySignal.ALL_EASY) {
                 paceChange = -Rules.PACE_ADJUST_SEC;
                 notes.add(FeedbackNote.PACE_FASTER_TRY_TIME_TRIAL);

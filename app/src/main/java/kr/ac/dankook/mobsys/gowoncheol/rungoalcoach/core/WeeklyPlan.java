@@ -22,6 +22,12 @@ public final class WeeklyPlan {
         this.workouts = Collections.unmodifiableList(workouts);
     }
 
+    /** DB에 저장한 값으로 다시 만든다. workouts는 월요일부터 일요일까지 7개. */
+    public static WeeklyPlan restore(LocalDate weekStart, Phase phase, double baseVolumeKm,
+                                     List<PlannedWorkout> workouts, boolean partialWeek) {
+        return new WeeklyPlan(weekStart, phase, baseVolumeKm, workouts, partialWeek);
+    }
+
     public LocalDate weekStart() {
         return weekStart;
     }

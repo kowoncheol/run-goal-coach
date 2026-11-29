@@ -37,6 +37,22 @@ public final class PlannedWorkout {
         recoverySec = b.recoverySec;
     }
 
+    /** DB에 저장한 값으로 다시 만든다. */
+    public static PlannedWorkout restore(LocalDate date, WorkoutType type, double distanceKm,
+                                         int durationMin, double paceFast, double paceSlow,
+                                         int warmupMin, double tempoKm, double cruiseRepKm,
+                                         int intervalStage, int intervalRepMeters, int intervalReps,
+                                         int recoveryMeters, double recoverySec) {
+        return on(date, type)
+                .distanceKm(distanceKm)
+                .durationMin(durationMin)
+                .pace(paceFast, paceSlow)
+                .warmupMin(warmupMin)
+                .tempo(tempoKm, cruiseRepKm)
+                .interval(intervalStage, intervalRepMeters, intervalReps, recoveryMeters, recoverySec)
+                .build();
+    }
+
     static Builder on(LocalDate date, WorkoutType type) {
         Builder b = new Builder();
         b.date = date;

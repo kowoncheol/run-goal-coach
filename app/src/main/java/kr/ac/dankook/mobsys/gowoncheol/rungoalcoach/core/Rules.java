@@ -73,4 +73,9 @@ final class Rules {
     static final int STRAIN_DECREASE_COUNT = 2;
     static final double OVERRUN_RATIO = 1.20;
     static final double PACE_ADJUST_SEC = 5;
+
+    // 4.3절 최소 준비 기간, 6.1절 하프 경고
+    static final int TEN_K_MIN_WEEKS = 4;
+    static final int HALF_MIN_WEEKS = 6;
+    static final double HALF_LOW_MILEAGE_KM = 15;
 }
