@@ -63,4 +63,8 @@ final class Rules {
     static final double RECOVER_CUT = 0.20;
     static final double GAP_RESTART_FACTOR = 0.80;
     static final double BASE_SHORTFALL_TOLERANCE_KM = 0.5;
+
+    // 가벼운 달리기 상한 [가정]
+    static final double EASY_TO_LONG_RATIO = 0.75;
+    static final double RACE_WEEK_EASY_MAX_MIN = 30;
 }

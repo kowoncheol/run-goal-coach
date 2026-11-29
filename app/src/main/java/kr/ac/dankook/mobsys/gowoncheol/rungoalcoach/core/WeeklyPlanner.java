@@ -87,7 +87,7 @@ public final class WeeklyPlanner {
                 byDay.put(e.getKey(), w);
                 usedKm += w.distanceKm();
             }
-            fillEasy(byDay, easyDays, weekKm - usedKm);
+            fillEasy(byDay, easyDays, weekKm - usedKm, easyCapKm(weekKm, trainingDays));
 
             List<PlannedWorkout> week = new ArrayList<>();
             for (DayOfWeek d : DayOfWeek.values()) {
@@ -195,7 +195,9 @@ public final class WeeklyPlanner {
             List<DayOfWeek> days = new ArrayList<>();
             for (DayOfWeek d : DayOfWeek.values()) {
                 LocalDate date = dateOf(d);
-                boolean beforeRace = phase != Phase.RACE_WEEK || date.isBefore(req.raceDate);
+                // 대회 주에는 대회 전날부터 훈련을 넣지 않는다.
+                boolean beforeRace = phase != Phase.RACE_WEEK
+                        || date.isBefore(req.raceDate.minusDays(1));
                 if (req.availableDays.contains(d) && !date.isBefore(req.planDate) && beforeRace) {
                     days.add(d);
                 }
@@ -259,7 +261,7 @@ public final class WeeklyPlanner {
                     && req.history.lastQualityType == WorkoutType.TEMPO;
             WorkoutType first = lastWasTempo ? WorkoutType.INTERVAL : WorkoutType.TEMPO;
             types.add(first);
-            if (n >= 5) {
+            if (n >= 5 && phase != Phase.RACE_WEEK) {
                 types.add(first == WorkoutType.TEMPO ? WorkoutType.INTERVAL : WorkoutType.TEMPO);
             }
             return types;
@@ -290,11 +292,24 @@ public final class WeeklyPlanner {
 
         // ---- 훈련별 거리 (5장, 7장) ----
 
-        private PlannedWorkout longRun(LocalDate date, double weekKm, int trainingDays) {
+        /** 긴 거리 달리기 거리: 주간 비율, 거리별 최대치, 급증 방지 한도 중 가장 작은 값. */
+        private double longRunKm(double weekKm, int trainingDays) {
             double share = trainingDays >= 4 ? Rules.LONG_SHARE_FREQUENT : Rules.LONG_SHARE_INFREQUENT;
             double cap = req.raceDistance == RaceDistance.HALF ? Rules.HALF_LONG_MAX_KM
                     : paces.easyKmForMinutes(Rules.TEN_K_LONG_MAX_MIN);
-            double km = Math.min(Math.min(weekKm * share, cap), spikeLimitKm);
+            return Math.min(Math.min(weekKm * share, cap), spikeLimitKm);
+        }
+
+        /** 가벼운 달리기 1회 최대 거리: 긴 거리 달리기의 75%, 대회 주는 30분. */
+        private double easyCapKm(double weekKm, int trainingDays) {
+            if (phase == Phase.RACE_WEEK) {
+                return paces.easyKmForMinutes(Rules.RACE_WEEK_EASY_MAX_MIN);
+            }
+            return longRunKm(weekKm, trainingDays) * Rules.EASY_TO_LONG_RATIO;
+        }
+
+        private PlannedWorkout longRun(LocalDate date, double weekKm, int trainingDays) {
+            double km = longRunKm(weekKm, trainingDays);
             return PlannedWorkout.on(date, WorkoutType.LONG)
                     .distanceKm(km)
                     .pace(paces.easyFastSecPerKm(), paces.easySlowSecPerKm())
@@ -304,7 +319,12 @@ public final class WeeklyPlanner {
         /** 급증 방지 한도 안에 지속주 최소 거리가 들어가지 않으면 null. */
         private PlannedWorkout tempo(LocalDate date, double weekKm) {
             double warmKm = paces.easyKmForMinutes(2 * Rules.WARMUP_MIN);
-            double core = Math.min(weekKm * Rules.TEMPO_SHARE, spikeLimitKm - warmKm);
+            double core = weekKm * Rules.TEMPO_SHARE;
+            if (isTaper()) {
+                // 테이퍼 중에도 강도와 빈도는 유지한다 (4.2절).
+                core = Math.max(core, Rules.MIN_TEMPO_KM);
+            }
+            core = Math.min(core, spikeLimitKm - warmKm);
             if (core < Rules.MIN_TEMPO_KM) {
                 return null;
             }
@@ -322,7 +342,13 @@ public final class WeeklyPlanner {
             IntervalStage stage = IntervalStage.ONE;
             int reps = IntervalStage.ONE.minReps;
             TrainingHistory h = req.history;
-            if (h != null && h.intervalReps > 0) {
+            if (isTaper()) {
+                // 테이퍼 중에는 지금 단계의 최소 횟수로 강도만 유지한다 (4.2절).
+                if (h != null && h.intervalReps > 0) {
+                    stage = IntervalStage.of(h.intervalStage);
+                }
+                reps = stage.minReps;
+            } else if (h != null && h.intervalReps > 0) {
                 stage = IntervalStage.of(h.intervalStage);
                 reps = h.intervalReps;
                 if (h.lastIntervalDifficulty == Difficulty.VERY_HARD) {
@@ -340,11 +366,13 @@ public final class WeeklyPlanner {
                     }
                 }
             }
-            while (stage != IntervalStage.ONE && stage.minReps * stage.repMeters / 1000.0 > capKm) {
+            while (!isTaper() && stage != IntervalStage.ONE && stage.minReps * stage.repMeters / 1000.0 > capKm) {
                 stage = stage.previous();
                 reps = stage.maxReps;
             }
-            reps = Math.min(reps, (int) Math.floor(capKm * 1000 / stage.repMeters + 1e-9));
+            if (!isTaper()) {
+                reps = Math.min(reps, (int) Math.floor(capKm * 1000 / stage.repMeters + 1e-9));
+            }
 
             double warmKm = paces.easyKmForMinutes(2 * Rules.WARMUP_MIN);
             while (reps >= stage.minReps && warmKm + sessionKm(stage, reps) > spikeLimitKm) {
@@ -369,20 +397,19 @@ public final class WeeklyPlanner {
         }
 
         private void fillEasy(Map<DayOfWeek, PlannedWorkout> byDay, List<DayOfWeek> easyDays,
-                              double remainingKm) {
+                              double remainingKm, double capKm) {
+            double maxKm = Math.min(spikeLimitKm, capKm);
             int count = easyDays.size();
             while (count > 0
-                    && paces.easyMinutesForKm(remainingKm / count) < Rules.MIN_EASY_MIN - 2.5) {
+                    && paces.easyMinutesForKm(remainingKm / count) < Rules.MIN_EASY_MIN) {
                 count--;
             }
             if (count == 0) {
                 return;
             }
-            double perKm = Math.min(remainingKm / count, spikeLimitKm);
-            int rounded = (int) (Math.round(paces.easyMinutesForKm(perKm) / 5.0) * 5);
-            if (paces.easyKmForMinutes(rounded) > spikeLimitKm) {
-                rounded = (int) (Math.floor(paces.easyMinutesForKm(spikeLimitKm) / 5.0) * 5);
-            }
+            double perKm = Math.min(remainingKm / count, maxKm);
+            int rounded = (int) Math.floor(paces.easyMinutesForKm(perKm) + 1e-9);
+            rounded = Math.max(rounded, (int) Rules.MIN_EASY_MIN);
             for (DayOfWeek d : easyDays.subList(0, count)) {
                 byDay.put(d, PlannedWorkout.on(dateOf(d), WorkoutType.EASY)
                         .durationMin(rounded)
