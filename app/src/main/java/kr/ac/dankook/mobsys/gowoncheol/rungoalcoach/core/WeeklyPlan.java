@@ -11,8 +11,11 @@ public final class WeeklyPlan {
     private final Phase phase;
     private final double baseVolumeKm;
     private final List<PlannedWorkout> workouts;
+    private final boolean partialWeek;
 
-    WeeklyPlan(LocalDate weekStart, Phase phase, double baseVolumeKm, List<PlannedWorkout> workouts) {
+    WeeklyPlan(LocalDate weekStart, Phase phase, double baseVolumeKm, List<PlannedWorkout> workouts,
+               boolean partialWeek) {
+        this.partialWeek = partialWeek;
         this.weekStart = weekStart;
         this.phase = phase;
         this.baseVolumeKm = baseVolumeKm;
@@ -33,6 +36,11 @@ public final class WeeklyPlan {
      */
     public double baseVolumeKm() {
         return baseVolumeKm;
+    }
+
+    /** 주 중간에 시작해서 남은 날만 계획한 주인지 (6.3절). */
+    public boolean isPartialWeek() {
+        return partialWeek;
     }
 
     /** 월요일부터 일요일까지 순서대로 7개. 훈련이 없는 날은 REST. */

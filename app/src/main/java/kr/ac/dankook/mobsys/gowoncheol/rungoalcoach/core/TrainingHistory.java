@@ -28,6 +28,40 @@ public final class TrainingHistory {
         paceOffsetSec = b.paceOffsetSec;
     }
 
+    /**
+     * 이번 주 계획과 피드백으로 다음 주 계획에 넘길 요약을 만든다.
+     *
+     * @param previous 이번 주 계획을 만들 때 쓴 요약. 첫 주면 null.
+     */
+    public static TrainingHistory next(WeeklyPlan plan, WeeklyFeedback feedback,
+                                       TrainingHistory previous) {
+        Builder b = builder()
+                .lastWeekStart(plan.weekStart())
+                .lastBaseVolumeKm(plan.baseVolumeKm())
+                .lastAdjustment(feedback.adjustment())
+                .paceOffsetSec((previous != null ? previous.paceOffsetSec : 0)
+                        + feedback.paceOffsetChangeSec());
+        if (previous != null) {
+            b.lastQualityType(previous.lastQualityType)
+                    .lastInterval(previous.intervalStage, previous.intervalReps,
+                            previous.lastIntervalDifficulty);
+        }
+        for (PlannedWorkout w : plan.workouts()) {
+            if (w.type().isQuality()) {
+                b.lastQualityType(w.type());
+                break;
+            }
+        }
+        for (PlannedWorkout w : plan.workouts()) {
+            WorkoutResult r = feedback.resultOn(w.date());
+            // 실제로 완료한 인터벌만 진행 단계에 반영한다.
+            if (w.type() == WorkoutType.INTERVAL && r != null && r.isCompleted()) {
+                b.lastInterval(w.intervalStage(), w.intervalReps(), r.difficulty());
+            }
+        }
+        return b.build();
+    }
+
     public static Builder builder() {
         return new Builder();
     }
