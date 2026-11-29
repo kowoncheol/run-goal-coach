@@ -67,4 +67,10 @@ final class Rules {
     // 가벼운 달리기 상한 [가정]
     static final double EASY_TO_LONG_RATIO = 0.75;
     static final double RACE_WEEK_EASY_MAX_MIN = 30;
+
+    // 10장 피드백 판정 [가정]
+    static final double COMPLETION_THRESHOLD = 0.80;
+    static final int STRAIN_DECREASE_COUNT = 2;
+    static final double OVERRUN_RATIO = 1.20;
+    static final double PACE_ADJUST_SEC = 5;
 }

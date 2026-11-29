@@ -94,12 +94,13 @@ public final class WeeklyPlanner {
                 PlannedWorkout w = byDay.get(d);
                 week.add(w != null ? w : PlannedWorkout.on(dateOf(d), WorkoutType.REST).build());
             }
-            WeeklyPlan plan = new WeeklyPlan(weekStart, phase, baseVolume, week);
+            boolean partial = proration() < 1.0;
+            WeeklyPlan plan = new WeeklyPlan(weekStart, phase, baseVolume, week, partial);
             // 한도 때문에 기준 거리를 다 채우지 못했으면 실제 계획 거리를 다음 주 기준으로 삼는다 (10.4절).
             // 반올림 때문에 생기는 작은 차이는 무시한다.
             if (!isTaper() && proration() >= 1.0
                     && plan.totalKm() < baseVolume - Rules.BASE_SHORTFALL_TOLERANCE_KM) {
-                plan = new WeeklyPlan(weekStart, phase, plan.totalKm(), week);
+                plan = new WeeklyPlan(weekStart, phase, plan.totalKm(), week, false);
             }
             return plan;
         }
@@ -353,7 +354,9 @@ public final class WeeklyPlanner {
                 reps = h.intervalReps;
                 if (h.lastIntervalDifficulty == Difficulty.VERY_HARD) {
                     reps = Math.max(stage.minReps, reps - 1);
-                } else if (h.lastIntervalDifficulty != Difficulty.HARD) {
+                } else if (h.lastIntervalDifficulty != null
+                        && h.lastIntervalDifficulty != Difficulty.HARD) {
+                    // 난이도를 기록하지 않았으면 늘리지 않는다.
                     reps++;
                 }
                 if (reps > stage.maxReps) {

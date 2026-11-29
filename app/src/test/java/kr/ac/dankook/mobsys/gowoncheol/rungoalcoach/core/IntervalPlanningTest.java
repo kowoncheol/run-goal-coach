@@ -70,6 +70,13 @@ public class IntervalPlanningTest {
     }
 
     @Test
+    public void repsStayWhenLastIntervalDifficultyWasNotRecorded() {
+        PlannedWorkout w = thursday(lastWeek(30).lastInterval(1, 4, null).build());
+
+        assertEquals(4, w.intervalReps());
+    }
+
+    @Test
     public void repsDropByOneWhenLastIntervalWasVeryHard() {
         PlannedWorkout w = thursday(lastWeek(30).lastInterval(1, 4, Difficulty.VERY_HARD).build());
 
