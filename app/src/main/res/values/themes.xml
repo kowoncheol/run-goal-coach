@@ -1,25 +1,204 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.RunGoalCoach" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <!-- 앱 테마: 어두운 하늘 바탕 + 붉은 강조색 하나 (다크 고정) -->
+    <style name="Base.Theme.RunGoalCoach" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/text_1</item>
+        <item name="colorSecondary">@color/text_1</item>
+        <item name="colorOnSecondary">@color/sky_3</item>
+        <item name="colorSurface">@color/sky_2</item>
+        <item name="colorSurfaceContainerHigh">@color/sky_1</item>
+        <item name="colorOnSurface">@color/text_1</item>
+        <item name="colorOnSurfaceVariant">@color/text_2</item>
+        <item name="colorOutline">@color/hair</item>
+        <item name="colorOutlineVariant">@color/hair_2</item>
+        <item name="colorError">@color/warn</item>
+        <item name="colorOnError">@color/on_warn</item>
+        <item name="colorControlActivated">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_1</item>
+        <item name="android:textColorSecondary">@color/text_2</item>
+        <item name="android:textColorHint">@color/text_3</item>
+        <item name="android:windowBackground">@drawable/bg_screen</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.RunGoalCoach" parent="Base.Theme.RunGoalCoach" />
 
-    <!-- 화면 제목 -->
-    <style name="ScreenTitle">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+    <!-- ===== 글자 ===== -->
+
+    <!-- 위쪽 제목 (WEEK 06 · 강화기) -->
+    <style name="Text.TopTitle" parent="">
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0.16</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/text_1</item>
     </style>
 
-    <!-- 입력 항목 이름 -->
-    <style name="FieldLabel">
+    <!-- 작은 항목 이름 (계획 거리, 대회까지) -->
+    <style name="Text.Label" parent="">
+        <item name="android:fontFamily">@font/barlow_condensed_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/text_2</item>
+    </style>
+
+    <!-- 항목 값 (16.8 KM) -->
+    <style name="Text.Value" parent="">
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textColor">@color/text_1</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- 화면의 큰 숫자 (SUB 49:59, 400M × 3, 67%) -->
+    <style name="Text.Big" parent="">
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">64sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/text_1</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- 한글 제목 (강도 유지) -->
+    <style name="Text.Headline" parent="">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+
+    <!-- 본문 -->
+    <style name="Text.Body" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">5sp</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+
+    <!-- 작은 설명 -->
+    <style name="Text.Note" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineSpacingExtra">3sp</item>
+        <item name="android:textColor">@color/text_3</item>
+    </style>
+
+    <!-- ===== 입력 ===== -->
+
+    <!-- 밑줄 입력 칸 -->
+    <style name="Field" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/text_1</item>
+        <item name="android:textColorHint">@color/text_3</item>
+        <item name="android:importantForAutofill">no</item>
+    </style>
+
+    <!-- 이어 붙인 선택 버튼 (10K / HALF, 완료 / 미완료) -->
+    <style name="Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:fontFamily">@font/barlow_condensed_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="backgroundTint">@color/seg_bg</item>
+        <item name="android:textColor">@color/seg_text</item>
+        <item name="strokeColor">@color/hair</item>
+    </style>
+
+    <!-- 체감 난이도 1~5 -->
+    <style name="ScaleButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:lineSpacingExtra">2sp</item>
+        <item name="backgroundTint">@color/scale_bg</item>
+        <item name="android:textColor">@color/scale_text</item>
+        <item name="strokeColor">@color/hair</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+
+    <!-- 미완료 이유 -->
+    <style name="ReasonButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textSize">14sp</item>
+        <item name="backgroundTint">@color/seg_bg</item>
+        <item name="android:textColor">@color/seg_text</item>
+        <item name="strokeColor">@color/hair</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- 요일 동그라미 -->
+    <style name="DayToggle" parent="">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/bg_day_toggle</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/day_toggle_text</item>
+    </style>
+
+    <!-- ===== 버튼 ===== -->
+
+    <!-- 주요 버튼: 강조색, 오른쪽 화살표 -->
+    <style name="Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">22dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="backgroundTint">@color/accent</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="icon">@drawable/ic_arrow_forward</item>
+        <item name="iconGravity">end</item>
+        <item name="iconTint">@color/on_accent</item>
+    </style>
+
+    <!-- 보조 버튼: 얇은 테두리 -->
+    <style name="Button.Line" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_1</item>
+        <item name="strokeColor">@color/hair</item>
+        <item name="cornerRadius">24dp</item>
+    </style>
+
+    <!-- 아이콘 버튼 -->
+    <style name="IconButton" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="tint">@color/text_1</item>
     </style>
 </resources>

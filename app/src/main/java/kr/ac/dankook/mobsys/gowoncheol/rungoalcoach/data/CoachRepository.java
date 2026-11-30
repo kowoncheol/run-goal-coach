@@ -1,15 +1,25 @@
 package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data;
 
 import android.content.Context;
+import android.os.Environment;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.time.temporal.ChronoUnit;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.CsvExport;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Difficulty;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.DifficultySignal;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.FeedbackJudge;
@@ -32,10 +42,12 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutType;
  */
 public final class CoachRepository {
 
+    private final Context appContext;
     private final AppDatabase db;
     private final CoachDao dao;
 
     public CoachRepository(Context context) {
+        this.appContext = context.getApplicationContext();
         this.db = AppDatabase.get(context);
         this.dao = db.dao();
     }
@@ -57,18 +69,23 @@ public final class CoachRepository {
      */
     public void saveGoal(GoalEntity goal, LocalDate today) {
         db.runInTransaction(() -> {
-            GoalEntity old = dao.goal();
-            boolean sameRace = old != null
-                    && old.raceDistance.equals(goal.raceDistance)
-                    && old.raceDateEpochDay == goal.raceDateEpochDay;
             goal.id = 1;
-            goal.programStartEpochDay = sameRace ? old.programStartEpochDay : today.toEpochDay();
+            goal.programStartEpochDay = programStartFor(goal, today);
             dao.saveGoal(goal);
             long thisWeek = monday(today).toEpochDay();
             dao.deleteWorkoutsFrom(thisWeek);
             dao.deletePlansFrom(thisWeek);
             dao.deleteFeedbackFrom(thisWeek);
         });
+    }
+
+    /** 같은 대회를 이어서 준비하면 원래 시작일을, 새 대회면 오늘을 시작일로 쓴다. */
+    public long programStartFor(GoalEntity goal, LocalDate today) {
+        GoalEntity old = dao.goal();
+        boolean sameRace = old != null
+                && old.raceDistance.equals(goal.raceDistance)
+                && old.raceDateEpochDay == goal.raceDateEpochDay;
+        return sameRace ? old.programStartEpochDay : today.toEpochDay();
     }
 
     public static Set<DayOfWeek> daysFromMask(int mask) {
@@ -119,20 +136,37 @@ public final class CoachRepository {
         }
 
         TrainingHistory history = historyBefore(weekStart);
-        PlanRequest request = PlanRequest.builder()
-                .raceDistance(RaceDistance.valueOf(goal.raceDistance))
-                .raceDate(raceDate)
-                .programStart(programStart)
-                .planDate(planDate)
-                .availableDays(daysFromMask(goal.availableDaysMask))
-                .vdot(Vdot.fromRace(goal.pbMeters, goal.pbSeconds))
-                .usualWeeklyKm(goal.usualWeeklyKm)
+        PlanRequest request = requestBuilder(goal, planDate)
                 .longestRecentKm(longestRecentKm(goal, planDate))
                 .history(history)
                 .build();
         WeeklyPlan plan = WeeklyPlanner.plan(request);
         savePlan(plan, history);
         return plan;
+    }
+
+    /** 목표 값으로 계획 요청의 공통 부분을 채운다. 최근 최장 거리와 지난 기록은 호출하는 쪽에서 넣는다. */
+    public static PlanRequest.Builder requestBuilder(GoalEntity goal, LocalDate planDate) {
+        return PlanRequest.builder()
+                .raceDistance(RaceDistance.valueOf(goal.raceDistance))
+                .raceDate(LocalDate.ofEpochDay(goal.raceDateEpochDay))
+                .programStart(LocalDate.ofEpochDay(goal.programStartEpochDay))
+                .planDate(planDate)
+                .availableDays(daysFromMask(goal.availableDaysMask))
+                .vdot(Vdot.fromRace(goal.pbMeters, goal.pbSeconds))
+                .usualWeeklyKm(goal.usualWeeklyKm)
+                .longestRecentKm(goal.longestRecentKm);
+    }
+
+    /** 훈련 시작 주를 1주차로 센 주 번호. */
+    public static int weekNumber(GoalEntity goal, LocalDate weekStart) {
+        LocalDate first = monday(LocalDate.ofEpochDay(goal.programStartEpochDay));
+        return (int) ChronoUnit.WEEKS.between(first, weekStart) + 1;
+    }
+
+    /** 대회까지 남은 날 수. */
+    public static long daysToRace(GoalEntity goal, LocalDate today) {
+        return ChronoUnit.DAYS.between(today, LocalDate.ofEpochDay(goal.raceDateEpochDay));
     }
 
     /** 이 주보다 앞선 가장 최근 계획의 피드백에서 다음 주 요약을 꺼낸다. 판정 전이면 지금 판정한다. */
@@ -305,5 +339,37 @@ public final class CoachRepository {
         e.nextHistory = HistoryColumns.from(next);
         dao.saveFeedback(e);
         return feedback;
+    }
+
+    // ---- 기록 내보내기 (5주차 파일 입출력) ----
+
+    /**
+     * 지금까지의 계획과 결과를 CSV 파일로 앱 전용 저장소(Documents)에 쓴다.
+     * 외부 저장소를 쓸 수 없으면 내부 저장소에 쓴다. 쓴 파일을 돌려준다.
+     */
+    public File exportCsv(LocalDate today) throws IOException {
+        List<WeeklyPlan> plans = new ArrayList<>();
+        for (PlanEntity p : dao.allPlans()) {
+            WeeklyPlan plan = storedPlan(LocalDate.ofEpochDay(p.weekStartEpochDay));
+            if (plan != null) {
+                plans.add(plan);
+            }
+        }
+        Map<LocalDate, WorkoutResult> results = new HashMap<>();
+        for (ResultEntity e : dao.allResults()) {
+            WorkoutResult r = toResult(e);
+            results.put(r.date(), r);
+        }
+        String csv = CsvExport.build(plans, results);
+
+        File dir = appContext.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+        if (dir == null) {
+            dir = appContext.getFilesDir();
+        }
+        File file = new File(dir, "run_goal_coach_" + today + ".csv");
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(csv.getBytes(StandardCharsets.UTF_8));
+        }
+        return file;
     }
 }
