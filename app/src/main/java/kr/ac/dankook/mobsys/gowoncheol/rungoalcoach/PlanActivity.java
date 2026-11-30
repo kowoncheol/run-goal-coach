@@ -30,6 +30,7 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.GoalEntity;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.DayAdapter;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Prefs;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.WeekChartView;
@@ -92,6 +93,8 @@ public class PlanActivity extends AppCompatActivity {
         findViewById(R.id.btnMore).setOnClickListener(this::showMenu);
         findViewById(R.id.btnFeedback).setOnClickListener(v ->
                 startActivity(FeedbackActivity.intent(this, weekStart)));
+        Motion.pressable(findViewById(R.id.btnFeedback), findViewById(R.id.btnPrevWeek),
+                findViewById(R.id.btnNextWeek), findViewById(R.id.btnMore));
 
         if (!Prefs.introShown(this)) {
             new AlertDialog.Builder(this)

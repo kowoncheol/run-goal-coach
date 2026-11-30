@@ -23,6 +23,23 @@
     <string name="day_sat">토</string>
     <string name="day_sun">일</string>
 
+    <!-- 홈 -->
+    <string name="home_hero">RUN\nYOUR\nGOAL.</string>
+    <string name="home_tagline">대회 목표에 맞춰 매주 훈련 계획을 짜고, 기록을 보고 다음 주 계획을 다시 짜 드려요.</string>
+    <string name="home_step_1">목표 대회와 지금 실력을 입력해요</string>
+    <string name="home_step_2">이번 주 훈련 계획을 받아요</string>
+    <string name="home_step_3">기록하면 다음 주 계획이 바뀌어요</string>
+    <string name="btn_set_goal">목표 설정하기</string>
+    <string name="btn_this_week">이번 주 계획</string>
+    <string name="race_line">%1$s · SUB %2$s · %3$s</string>
+    <string name="label_today">오늘 · %1$s</string>
+    <string name="today_rest">오늘은 쉬는 날이에요</string>
+    <string name="today_next">다음 훈련 · %1$s %2$s</string>
+    <string name="label_week_distance">이번 주 거리</string>
+    <string name="home_week_label">Week %1$02d · %2$s</string>
+    <string name="home_no_plan">이번 주 계획이 없어요.</string>
+    <string name="home_race_over">대회가 끝났어요. 새 목표를 설정해 보세요.</string>
+
     <!-- 목표 설정 -->
     <string name="label_race">대회</string>
     <string name="race_10k">10K</string>

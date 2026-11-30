@@ -99,7 +99,8 @@
                 <EditText
                     android:id="@+id/etGoalTime"
                     style="@style/Field"
-                    android:inputType="time"
+                    android:digits="0123456789:"
+                    android:inputType="number"
                     android:hint="@string/hint_goal_time" />
             </LinearLayout>
             </LinearLayout>
@@ -158,7 +159,8 @@
                 <EditText
                     android:id="@+id/etPbTime"
                     style="@style/Field"
-                    android:inputType="time"
+                    android:digits="0123456789:"
+                    android:inputType="number"
                     android:hint="@string/hint_pb_time" />
             </LinearLayout>
             <Space android:layout_width="20dp" android:layout_height="1dp" />
