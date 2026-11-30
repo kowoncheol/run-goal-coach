@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Basis;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.CsvExport;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Difficulty;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.DifficultySignal;
@@ -339,6 +340,56 @@ public final class CoachRepository {
         e.nextHistory = HistoryColumns.from(next);
         dao.saveFeedback(e);
         return feedback;
+    }
+
+    // ---- 지난 훈련 기록 ----
+
+    /**
+     * 이번 주보다 앞선 주들의 요약을 최근 주부터 돌려준다.
+     * 끝난 주인데 아직 판정하지 않았으면 지금 판정해서 저장한다.
+     */
+    public List<WeekSummary> pastWeeks(LocalDate today) {
+        GoalEntity goal = dao.goal();
+        long thisWeek = monday(today).toEpochDay();
+        List<PlanEntity> plans = dao.allPlans();
+        List<WeekSummary> list = new ArrayList<>();
+        for (int i = plans.size() - 1; i >= 0; i--) {
+            PlanEntity p = plans.get(i);
+            if (p.weekStartEpochDay >= thisWeek) {
+                continue;
+            }
+            LocalDate weekStart = LocalDate.ofEpochDay(p.weekStartEpochDay);
+            WeeklyPlan plan = storedPlan(weekStart);
+            if (plan == null) {
+                continue;
+            }
+            int planned = 0;
+            int completed = 0;
+            double doneKm = 0;
+            for (PlannedWorkout w : plan.workouts()) {
+                if (w.type() == WorkoutType.REST || w.type() == WorkoutType.RACE) {
+                    continue;
+                }
+                planned++;
+                ResultEntity r = dao.result(w.date().toEpochDay());
+                if (r != null && r.completed) {
+                    completed++;
+                    doneKm += r.distanceKm;
+                }
+            }
+            FeedbackEntity f = dao.feedback(p.weekStartEpochDay);
+            Basis basis = null;
+            if (f != null) {
+                basis = Basis.valueOf(f.basis);
+            } else {
+                WeeklyFeedback judged = judgeWeek(weekStart);
+                basis = judged != null ? judged.basis() : null;
+            }
+            int weekNo = goal != null ? weekNumber(goal, weekStart) : 0;
+            list.add(new WeekSummary(weekStart, weekNo, plan.phase(), planned, completed,
+                    plan.totalKm(), doneKm, basis));
+        }
+        return list;
     }
 
     // ---- 기록 내보내기 (5주차 파일 입출력) ----

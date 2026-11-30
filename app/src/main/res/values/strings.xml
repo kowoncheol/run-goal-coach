@@ -7,9 +7,8 @@
     <string name="none">없음</string>
     <string name="unit_km">KM</string>
     <string name="cd_back">뒤로</string>
-    <string name="cd_prev_week">지난주</string>
-    <string name="cd_next_week">다음 주</string>
     <string name="cd_more">더보기</string>
+    <string name="cd_home">홈</string>
     <string name="date_dot">%1$d.%2$02d.%3$02d</string>
     <string name="week_range">%1$02d.%2$02d — %3$02d.%4$02d</string>
     <string name="day_date">%1$s %2$02d.%3$02d</string>
@@ -39,6 +38,19 @@
     <string name="home_week_label">Week %1$02d · %2$s</string>
     <string name="home_no_plan">이번 주 계획이 없어요.</string>
     <string name="home_race_over">대회가 끝났어요. 새 목표를 설정해 보세요.</string>
+
+    <!-- 지난 훈련 기록 -->
+    <string name="history_title">Training Log</string>
+    <string name="label_history">지난 훈련 기록</string>
+    <string name="history_empty">아직 지난 훈련 기록이 없어요. 한 주가 지나면 여기에 쌓여요.</string>
+    <string name="label_total_runs">완료한 훈련</string>
+    <string name="label_total_km">달린 거리</string>
+    <string name="value_runs">%1$d RUNS</string>
+    <string name="history_week">Week %1$02d</string>
+    <string name="history_runs">%1$d / %2$d</string>
+    <string name="history_km">%1$s / %2$s KM</string>
+    <string name="history_pending">판정 전</string>
+    <string name="btn_export">기록 내보내기 (CSV)</string>
 
     <!-- 목표 설정 -->
     <string name="label_race">대회</string>
@@ -114,7 +126,6 @@
     <string name="plan_none">계획이 없어요. 목표를 설정하거나 대회 기간을 확인해 주세요.</string>
     <string name="btn_feedback">주간 피드백</string>
     <string name="menu_edit_goal">목표 수정</string>
-    <string name="menu_export">기록 내보내기 (CSV)</string>
     <string name="export_done">기록을 저장했어요: %1$s</string>
     <string name="export_fail">기록을 저장하지 못했어요.</string>
     <string name="intro_title">이렇게 사용해요</string>
