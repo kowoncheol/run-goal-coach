@@ -1,5 +1,6 @@
 package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
@@ -13,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
 import java.time.DayOfWeek;
+import java.util.Arrays;
 
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.R;
 
@@ -30,6 +32,9 @@ public class WeekChartView extends View {
     private final double[] km = new double[7];
     private final int[] state = new int[7];
     private int todayIndex = -1;
+    /** 막대가 올라오는 진행도 0~1. */
+    private float progress = 1f;
+    private ValueAnimator animator;
 
     private final Paint axis = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dashed = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -74,10 +79,44 @@ public class WeekChartView extends View {
      * @param todayIndex 오늘의 요일 위치(월 = 0). 이번 주가 아니면 -1
      */
     public void setData(double[] plannedKm, int[] states, int todayIndex) {
+        boolean changed = !Arrays.equals(km, plannedKm) || !Arrays.equals(state, states);
         System.arraycopy(plannedKm, 0, km, 0, 7);
         System.arraycopy(states, 0, state, 0, 7);
         this.todayIndex = todayIndex;
-        invalidate();
+        if (changed) {
+            animateIn();
+        } else {
+            invalidate();
+        }
+    }
+
+    /** 막대가 바닥에서 하나씩 차례로 올라온다. 전체는 천천히 시작해 천천히 끝난다. */
+    private void animateIn() {
+        if (animator != null) {
+            animator.cancel();
+        }
+        animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(900);
+        animator.setInterpolator(Motion.standard());
+        animator.addUpdateListener(a -> {
+            progress = (float) a.getAnimatedValue();
+            invalidate();
+        });
+        animator.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (animator != null) {
+            animator.cancel();
+        }
+        super.onDetachedFromWindow();
+    }
+
+    /** i번째 막대의 진행도. 앞 요일부터 조금씩 늦게 시작한다. */
+    private float barProgress(int i) {
+        float t = (progress - i * 0.07f) / 0.58f;
+        return Math.max(0f, Math.min(1f, t));
     }
 
     @Override
@@ -107,7 +146,11 @@ public class WeekChartView extends View {
             if (state[i] == STATE_NONE || km[i] <= 0) {
                 continue;
             }
-            float h = (float) (km[i] / max) * (base - top);
+            float grow = barProgress(i);
+            if (grow <= 0f) {
+                continue;
+            }
+            float h = (float) (km[i] / max) * (base - top) * grow;
             float x0 = left + col * i + 8 * dp;
             float x1 = left + col * (i + 1) - 8 * dp;
             float y = base - h;
@@ -125,7 +168,9 @@ public class WeekChartView extends View {
                 canvas.drawRect(x0, y, x1, base, dashed);
             }
             text.setColor(state[i] == STATE_DONE || today ? colorAccent : colorText2);
+            text.setAlpha((int) (255 * grow));
             canvas.drawText(Labels.km(km[i]), cx, y - 6 * dp, text);
+            text.setAlpha(255);
         }
     }
 }
