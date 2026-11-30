@@ -26,7 +26,9 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutResult;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.TimeInputWatcher;
 
 /** 훈련 결과 입력 화면. EXTRA_DATE(epochDay)의 훈련을 기록한다. */
 public class ResultActivity extends AppCompatActivity {
@@ -80,6 +82,13 @@ public class ResultActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnSave).setOnClickListener(v -> onSave());
         findViewById(R.id.btnClear).setOnClickListener(v -> save(null));
+
+        TimeInputWatcher.attach(etTime);
+        Motion.pressable(findViewById(R.id.btnSave), findViewById(R.id.btnClear),
+                findViewById(R.id.btnBack));
+        Motion.pressableChildren(tgStatus);
+        Motion.pressableChildren(tgDifficulty);
+        Motion.pressableChildren(tgReason);
 
         LocalDate today = LocalDate.now();
         BackgroundTask.start(() -> {

@@ -86,6 +86,7 @@ public class DayAdapter extends RecyclerView.Adapter<DayAdapter.ViewHolder> {
             tvDetail = itemView.findViewById(R.id.tvDetail);
             tvAmount = itemView.findViewById(R.id.tvAmount);
             tvStatus = itemView.findViewById(R.id.tvStatus);
+            Motion.pressable(body);
         }
 
         void bind(DayRow row, OnDayClick listener) {

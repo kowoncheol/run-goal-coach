@@ -26,6 +26,7 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.GoalEntity;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.SeasonChartView;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
 
@@ -78,6 +79,8 @@ public class SeasonActivity extends AppCompatActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnEdit).setOnClickListener(v -> finish());
         findViewById(R.id.btnStart).setOnClickListener(v -> start());
+        Motion.pressable(findViewById(R.id.btnStart), findViewById(R.id.btnEdit),
+                findViewById(R.id.btnBack));
 
         LocalDate today = LocalDate.now();
         BackgroundTask.start(() -> compute(today), this::render);
@@ -143,9 +146,10 @@ public class SeasonActivity extends AppCompatActivity {
             repo.saveGoal(goal, today);
             return true;
         }, done -> {
-            Intent intent = new Intent(this, PlanActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+            // 홈을 새로 시작하고 그 위에 이번 주 계획을 연다. 뒤로 가면 홈이 나온다.
+            Intent home = new Intent(this, MainActivity.class);
+            home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivities(new Intent[] {home, new Intent(this, PlanActivity.class)});
             finish();
         });
     }

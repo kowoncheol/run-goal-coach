@@ -44,6 +44,32 @@ public final class TimeText {
         }
     }
 
+    /** 시간 입력 칸에 넣을 수 있는 최대 숫자 개수 (99:59:59). */
+    public static final int MAX_DIGITS = 6;
+
+    /**
+     * 숫자만 입력해도 시간 형식이 되도록 오른쪽부터 초, 분, 시간으로 나눈다.
+     * 예: "4523" → "45:23", "15500" → "1:55:00". 숫자가 아닌 글자는 무시하고 앞의 6자리만 쓴다.
+     */
+    public static String formatDigits(String text) {
+        StringBuilder digits = new StringBuilder();
+        for (int i = 0; i < text.length() && digits.length() < MAX_DIGITS; i++) {
+            char c = text.charAt(i);
+            if (c >= '0' && c <= '9') {
+                digits.append(c);
+            }
+        }
+        int n = digits.length();
+        if (n <= 2) {
+            return digits.toString();
+        }
+        if (n <= 4) {
+            return digits.substring(0, n - 2) + ":" + digits.substring(n - 2);
+        }
+        return digits.substring(0, n - 4) + ":" + digits.substring(n - 4, n - 2)
+                + ":" + digits.substring(n - 2);
+    }
+
     /** 초를 "52:54" 또는 "1:52:10"으로. */
     public static String formatDuration(double seconds) {
         long s = Math.round(seconds);

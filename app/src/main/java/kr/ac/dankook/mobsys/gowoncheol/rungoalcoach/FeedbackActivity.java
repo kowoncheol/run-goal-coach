@@ -17,6 +17,7 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutResult;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
 
 /** 주간 피드백 화면. EXTRA_WEEK_START(epochDay) 주를 지금까지의 기록으로 판정한다. */
@@ -55,6 +56,8 @@ public class FeedbackActivity extends AppCompatActivity {
             startActivity(PlanActivity.intent(this, weekStart.plusWeeks(1)));
             finish();
         });
+
+        Motion.pressable(findViewById(R.id.btnNextPlan), findViewById(R.id.btnBack));
 
         LocalDate today = LocalDate.now();
         BackgroundTask.start(() -> {
