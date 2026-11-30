@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 목표 설정 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Text.TopTitle"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:text="@string/title_app" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                style="@style/Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/label_race" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/tgRace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:checkedButton="@+id/btnRace10k"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <Button
+                    android:id="@+id/btnRace10k"
+                    style="@style/Segment"
+                    android:text="@string/race_10k" />
+
+                <Button
+                    android:id="@+id/btnRaceHalf"
+                    style="@style/Segment"
+                    android:text="@string/race_half" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_race_date" />
+
+                <TextView
+                    android:id="@+id/tvRaceDate"
+                    style="@style/Field"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:hint="@string/hint_pick_date" />
+            </LinearLayout>
+            <Space android:layout_width="20dp" android:layout_height="1dp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_goal_time" />
+
+                <EditText
+                    android:id="@+id/etGoalTime"
+                    style="@style/Field"
+                    android:inputType="time"
+                    android:hint="@string/hint_goal_time" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="@string/label_pb" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/tgPb"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:checkedButton="@+id/btnPb10k"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <Button
+                    android:id="@+id/btnPb5k"
+                    style="@style/Segment"
+                    android:text="@string/race_5k" />
+
+                <Button
+                    android:id="@+id/btnPb10k"
+                    style="@style/Segment"
+                    android:text="@string/race_10k" />
+
+                <Button
+                    android:id="@+id/btnPbHalf"
+                    style="@style/Segment"
+                    android:text="@string/race_half" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_pb_time" />
+
+                <EditText
+                    android:id="@+id/etPbTime"
+                    style="@style/Field"
+                    android:inputType="time"
+                    android:hint="@string/hint_pb_time" />
+            </LinearLayout>
+            <Space android:layout_width="20dp" android:layout_height="1dp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_pb_date" />
+
+                <TextView
+                    android:id="@+id/tvPbDate"
+                    style="@style/Field"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:hint="@string/hint_pick_date" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="@string/label_habit" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_weekly" />
+
+                <EditText
+                    android:id="@+id/etWeeklyKm"
+                    style="@style/Field"
+                    android:inputType="numberDecimal"
+                    android:hint="@string/hint_km" />
+            </LinearLayout>
+            <Space android:layout_width="20dp" android:layout_height="1dp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_longest" />
+
+                <EditText
+                    android:id="@+id/etLongestKm"
+                    style="@style/Field"
+                    android:inputType="numberDecimal"
+                    android:hint="@string/hint_km" />
+            </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/label_days" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+                <CheckBox
+                    android:id="@+id/cbMon"
+                    style="@style/DayToggle"
+                    android:text="@string/day_mon" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <CheckBox
+                    android:id="@+id/cbTue"
+                    style="@style/DayToggle"
+                    android:text="@string/day_tue" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <CheckBox
+                    android:id="@+id/cbWed"
+                    style="@style/DayToggle"
+                    android:text="@string/day_wed" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <CheckBox
+                    android:id="@+id/cbThu"
+                    style="@style/DayToggle"
+                    android:text="@string/day_thu" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <CheckBox
+                    android:id="@+id/cbFri"
+                    style="@style/DayToggle"
+                    android:text="@string/day_fri" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <CheckBox
+                    android:id="@+id/cbSat"
+                    style="@style/DayToggle"
+                    android:text="@string/day_sat" />
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                <CheckBox
+                    android:id="@+id/cbSun"
+                    style="@style/DayToggle"
+                    android:text="@string/day_sun" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvIssues"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="@color/warn"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btnNext"
+        style="@style/Button.Primary"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:text="@string/btn_season" />
+</LinearLayout>
