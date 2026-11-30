@@ -30,6 +30,12 @@
     <string name="home_step_3">기록하면 다음 주 계획이 바뀌어요</string>
     <string name="btn_set_goal">목표 설정하기</string>
     <string name="btn_this_week">이번 주 계획</string>
+    <string name="menu_reset">처음부터 다시 시작</string>
+    <string name="reset_title">처음부터 다시 시작할까요?</string>
+    <string name="reset_message">목표, 계획, 훈련 기록, 피드백이 모두 지워지고 되돌릴 수 없어요.\n\n기록을 남기고 싶으면 먼저 지난 훈련 기록에서 내보내 주세요.</string>
+    <string name="reset_confirm">모두 지우기</string>
+    <string name="reset_cancel">취소</string>
+    <string name="reset_done">처음 상태로 돌아왔어요.</string>
     <string name="race_line">%1$s · SUB %2$s · %3$s</string>
     <string name="label_today">오늘 · %1$s</string>
     <string name="today_rest">오늘은 쉬는 날이에요</string>

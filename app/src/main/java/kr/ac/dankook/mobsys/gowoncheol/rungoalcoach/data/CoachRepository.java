@@ -89,6 +89,17 @@ public final class CoachRepository {
         return sameRace ? old.programStartEpochDay : today.toEpochDay();
     }
 
+    /** 목표, 계획, 훈련 기록, 피드백을 모두 지운다. 되돌릴 수 없다. */
+    public void resetAll() {
+        db.runInTransaction(() -> {
+            dao.deleteAllFeedback();
+            dao.deleteAllResults();
+            dao.deleteAllWorkouts();
+            dao.deleteAllPlans();
+            dao.deleteGoal();
+        });
+    }
+
     public static Set<DayOfWeek> daysFromMask(int mask) {
         Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
         for (DayOfWeek d : DayOfWeek.values()) {
