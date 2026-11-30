@@ -8,13 +8,22 @@ public final class TrainingPaces {
 
     private final double easyFast;
     private final double easySlow;
+    private final double easyMid;
+    private final double recoveryFast;
+    private final double recoverySlow;
     private final double threshold;
     private final double interval;
     private final double fiveK;
 
     private TrainingPaces(Vdot vdot, double offsetSec) {
-        this.easyFast = vdot.paceSecPerKm(Rules.EASY_FAST_FRACTION) + offsetSec;
-        this.easySlow = vdot.paceSecPerKm(Rules.EASY_SLOW_FRACTION) + offsetSec;
+        double zoneFast = vdot.paceSecPerKm(Rules.EASY_FAST_FRACTION) + offsetSec;
+        double zoneSlow = vdot.paceSecPerKm(Rules.EASY_SLOW_FRACTION) + offsetSec;
+        // E 구간(65~74%) 전체는 폭이 넓어 따라 뛰기 어려우므로 가운데만 보여준다.
+        this.easyMid = (zoneFast + zoneSlow) / 2;
+        this.easyFast = easyMid - Rules.EASY_WINDOW_SEC / 2;
+        this.easySlow = easyMid + Rules.EASY_WINDOW_SEC / 2;
+        this.recoverySlow = zoneSlow;
+        this.recoveryFast = zoneSlow - Rules.RECOVERY_WINDOW_SEC;
         this.threshold = vdot.paceSecPerKm(Rules.THRESHOLD_FRACTION) + offsetSec;
         this.interval = vdot.paceSecPerKm(Rules.INTERVAL_FRACTION) + offsetSec;
         this.fiveK = vdot.predictSeconds(5000) / 5.0 + offsetSec;
@@ -34,7 +43,16 @@ public final class TrainingPaces {
 
     /** 거리와 시간을 서로 바꿀 때 쓰는 E 구간 가운데 페이스. */
     public double easyMidSecPerKm() {
-        return (easyFast + easySlow) / 2;
+        return easyMid;
+    }
+
+    /** 회복 달리기 페이스 범위: E 구간에서 가장 느린 쪽. */
+    public double recoveryFastSecPerKm() {
+        return recoveryFast;
+    }
+
+    public double recoverySlowSecPerKm() {
+        return recoverySlow;
     }
 
     public double thresholdSecPerKm() {

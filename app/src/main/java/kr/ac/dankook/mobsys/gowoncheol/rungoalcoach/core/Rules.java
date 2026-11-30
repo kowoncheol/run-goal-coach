@@ -15,6 +15,11 @@ final class Rules {
     static final double THRESHOLD_FRACTION = 0.88;
     static final double INTERVAL_FRACTION = 0.975;
 
+    // 화면에 보여줄 페이스 폭(초) [가정]
+    // 가벼운 달리기: E 구간 가운데 ±10초, 회복 달리기: E 구간 가장 느린 쪽 15초
+    static final double EASY_WINDOW_SEC = 20;
+    static final double RECOVERY_WINDOW_SEC = 15;
+
     // 8장 목표 현실성 판정 (4주당 VDOT 상승률) [가정]
     static final double GOAL_REALISTIC_RATE = 0.02;
     static final double GOAL_CHALLENGING_RATE = 0.04;
@@ -78,4 +83,7 @@ final class Rules {
     static final int TEN_K_MIN_WEEKS = 4;
     static final int HALF_MIN_WEEKS = 6;
     static final double HALF_LOW_MILEAGE_KM = 15;
+
+    // 6.2절 회복 달리기: 다른 가벼운 달리기 대비 길이 비율 [가정]
+    static final double RECOVERY_SHARE = 0.7;
 }
