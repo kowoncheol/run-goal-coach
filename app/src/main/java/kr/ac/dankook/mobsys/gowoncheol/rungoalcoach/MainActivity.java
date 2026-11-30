@@ -59,7 +59,9 @@ public class MainActivity extends AppCompatActivity {
         groupDashboard = findViewById(R.id.groupDashboard);
         btnPrimary = findViewById(R.id.btnPrimary);
         btnSecondary = findViewById(R.id.btnSecondary);
-        Motion.pressable(btnPrimary, btnSecondary, findViewById(R.id.cardToday));
+        View rowHistory = findViewById(R.id.rowHistory);
+        rowHistory.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
+        Motion.pressable(btnPrimary, btnSecondary, findViewById(R.id.cardToday), rowHistory);
     }
 
     @Override
