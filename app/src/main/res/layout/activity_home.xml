@@ -6,15 +6,29 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvTop"
-        style="@style/Text.TopTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:text="@string/title_app" />
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/tvTop"
+            style="@style/Text.TopTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/title_app" />
+
+        <ImageButton
+            android:id="@+id/btnMore"
+            style="@style/IconButton"
+            android:contentDescription="@string/cd_more"
+            android:src="@drawable/ic_more_vert"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
