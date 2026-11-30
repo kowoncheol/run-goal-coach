@@ -24,4 +24,9 @@ public final class Prefs {
     public static void markIntroShown(Context context) {
         prefs(context).edit().putBoolean(KEY_INTRO_SHOWN, true).apply();
     }
+
+    /** 처음부터 다시 시작할 때 설정도 모두 지운다. */
+    public static void clear(Context context) {
+        prefs(context).edit().clear().apply();
+    }
 }

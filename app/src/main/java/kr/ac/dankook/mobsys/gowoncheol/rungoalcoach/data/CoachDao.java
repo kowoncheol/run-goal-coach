@@ -77,4 +77,21 @@ public interface CoachDao {
 
     @Query("DELETE FROM weekly_feedback WHERE weekStartEpochDay >= :weekStart")
     void deleteFeedbackFrom(long weekStart);
+
+    // ---- 전체 초기화 ----
+
+    @Query("DELETE FROM goal")
+    void deleteGoal();
+
+    @Query("DELETE FROM weekly_plan")
+    void deleteAllPlans();
+
+    @Query("DELETE FROM planned_workout")
+    void deleteAllWorkouts();
+
+    @Query("DELETE FROM workout_result")
+    void deleteAllResults();
+
+    @Query("DELETE FROM weekly_feedback")
+    void deleteAllFeedback();
 }
