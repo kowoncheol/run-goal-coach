@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 오늘 줄: 왼쪽에서 오른쪽으로 옅어지는 강조색 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="#00F0553A"
+        android:startColor="@color/accent_soft" />
+</shape>
