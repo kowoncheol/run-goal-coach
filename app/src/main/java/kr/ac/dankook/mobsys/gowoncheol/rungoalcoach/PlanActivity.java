@@ -7,14 +7,11 @@ import android.view.Menu;
 import android.view.View;
 import android.widget.PopupMenu;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.io.File;
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,7 +38,6 @@ public class PlanActivity extends AppCompatActivity {
     public static final String EXTRA_WEEK_START = "weekStart";
 
     private static final int MENU_EDIT_GOAL = 1;
-    private static final int MENU_EXPORT = 2;
 
     private CoachRepository repo;
     private LocalDate weekStart;
@@ -88,13 +84,12 @@ public class PlanActivity extends AppCompatActivity {
         RecyclerView dayList = findViewById(R.id.dayList);
         dayList.setAdapter(adapter);
 
-        findViewById(R.id.btnPrevWeek).setOnClickListener(v -> moveWeek(-1));
-        findViewById(R.id.btnNextWeek).setOnClickListener(v -> moveWeek(1));
+        findViewById(R.id.btnHome).setOnClickListener(v -> goHome());
         findViewById(R.id.btnMore).setOnClickListener(this::showMenu);
         findViewById(R.id.btnFeedback).setOnClickListener(v ->
                 startActivity(FeedbackActivity.intent(this, weekStart)));
-        Motion.pressable(findViewById(R.id.btnFeedback), findViewById(R.id.btnPrevWeek),
-                findViewById(R.id.btnNextWeek), findViewById(R.id.btnMore));
+        Motion.pressable(findViewById(R.id.btnFeedback), findViewById(R.id.btnHome),
+                findViewById(R.id.btnMore));
 
         if (!Prefs.introShown(this)) {
             new AlertDialog.Builder(this)
@@ -113,41 +108,25 @@ public class PlanActivity extends AppCompatActivity {
         load();
     }
 
-    private void moveWeek(int delta) {
-        weekStart = weekStart.plusWeeks(delta);
-        load();
+    /** 쌓인 화면을 정리하고 홈으로 돌아간다. */
+    private void goHome() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     private void showMenu(View anchor) {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add(Menu.NONE, MENU_EDIT_GOAL, Menu.NONE, R.string.menu_edit_goal);
-        menu.getMenu().add(Menu.NONE, MENU_EXPORT, Menu.NONE, R.string.menu_export);
         menu.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == MENU_EDIT_GOAL) {
                 startActivity(new Intent(this, GoalActivity.class));
                 return true;
             }
-            if (item.getItemId() == MENU_EXPORT) {
-                exportCsv();
-                return true;
-            }
             return false;
         });
         menu.show();
-    }
-
-    private void exportCsv() {
-        LocalDate today = LocalDate.now();
-        BackgroundTask.start(() -> {
-            try {
-                return repo.exportCsv(today);
-            } catch (IOException e) {
-                return (File) null;
-            }
-        }, file -> Toast.makeText(this,
-                file != null ? getString(R.string.export_done, file.getAbsolutePath())
-                        : getString(R.string.export_fail),
-                Toast.LENGTH_LONG).show());
     }
 
     private void load() {
