@@ -1,5 +1,6 @@
 package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
@@ -14,6 +15,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+
+import java.util.Arrays;
 
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.R;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.Phase;
@@ -30,6 +33,9 @@ public class SeasonChartView extends View {
     private String currentLabel = "";
     private String startSub = "";
     private String raceSub = "";
+    /** 곡선이 왼쪽에서 오른쪽으로 그려지는 진행도 0~1. */
+    private float progress = 1f;
+    private ValueAnimator animator;
 
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint area = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -78,13 +84,46 @@ public class SeasonChartView extends View {
      */
     public void setData(double[] weeklyKm, Phase[] weekPhases, int currentIndex,
                         String currentLabel, String startSub, String raceSub) {
+        boolean changed = !Arrays.equals(km, weeklyKm);
         this.km = weeklyKm.clone();
         this.phases = weekPhases.clone();
         this.currentIndex = currentIndex;
         this.currentLabel = currentLabel;
         this.startSub = startSub;
         this.raceSub = raceSub;
-        invalidate();
+        if (changed) {
+            animateIn();
+        } else {
+            invalidate();
+        }
+    }
+
+    /** 곡선을 시작부터 대회까지 천천히 시작해 천천히 끝나게 그린다. */
+    private void animateIn() {
+        if (animator != null) {
+            animator.cancel();
+        }
+        animator = ValueAnimator.ofFloat(0f, 1f);
+        animator.setDuration(1200);
+        animator.setInterpolator(Motion.standard());
+        animator.addUpdateListener(a -> {
+            progress = (float) a.getAnimatedValue();
+            invalidate();
+        });
+        animator.start();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (animator != null) {
+            animator.cancel();
+        }
+        super.onDetachedFromWindow();
+    }
+
+    /** 곡선이 다 그려질 무렵 표시들이 나타나는 정도 0~1. */
+    private int markAlpha() {
+        return (int) (255 * Math.max(0f, Math.min(1f, (progress - 0.8f) / 0.2f)));
     }
 
     @Override
@@ -152,19 +191,28 @@ public class SeasonChartView extends View {
         fillPath.close();
         area.setShader(new LinearGradient(0, top, 0, base,
                 (colorAccent & 0x00FFFFFF) | 0x8C000000, colorAccent & 0x00FFFFFF, Shader.TileMode.CLAMP));
+        canvas.save();
+        canvas.clipRect(0, 0, left + (right - left) * progress + 2 * dp, getHeight());
         canvas.drawPath(fillPath, area);
         canvas.drawPath(path, line);
+        canvas.restore();
         canvas.drawLine(left, base, right, base, hair);
+
+        int alpha = markAlpha();
+        dot.setAlpha(alpha);
 
         // 지금 위치
         if (currentIndex >= 0 && currentIndex < n) {
             float x = xs[currentIndex];
             dot.setColor(colorText1);
+            dot.setAlpha(alpha);
             hair.setColor(colorText1);
+            hair.setAlpha(alpha);
             canvas.drawLine(x, ys[currentIndex], x, base, hair);
             hair.setColor(ContextCompat.getColor(getContext(), R.color.hair));
             canvas.drawCircle(x, ys[currentIndex], 4 * dp, dot);
             text.setColor(colorText1);
+            text.setAlpha(alpha);
             text.setTextSize(11 * sp);
             boolean rightSide = x < (left + right) / 2;
             text.setTextAlign(rightSide ? Paint.Align.LEFT : Paint.Align.RIGHT);
@@ -172,9 +220,11 @@ public class SeasonChartView extends View {
         }
 
         // START, RACE
+        text.setAlpha(255);
         dot.setColor(colorText1);
         canvas.drawCircle(xs[0], ys[0], 3.5f * dp, dot);
         dot.setColor(colorAccent);
+        dot.setAlpha(alpha);
         canvas.drawCircle(xs[n - 1], ys[n - 1], 3.5f * dp, dot);
 
         float labelY = base + 20 * dp;
@@ -185,12 +235,16 @@ public class SeasonChartView extends View {
         canvas.drawText(getContext().getString(R.string.chart_start), left, labelY, text);
         text.setTextAlign(Paint.Align.RIGHT);
         text.setColor(colorAccent);
+        text.setAlpha(alpha);
         canvas.drawText(getContext().getString(R.string.chart_race), right, labelY, text);
+        text.setAlpha(255);
         text.setTextSize(10 * sp);
         text.setColor(colorText3);
         text.setTextAlign(Paint.Align.LEFT);
         canvas.drawText(startSub, left, subY, text);
         text.setTextAlign(Paint.Align.RIGHT);
+        text.setAlpha(alpha);
         canvas.drawText(raceSub, right, subY, text);
+        text.setAlpha(255);
     }
 }

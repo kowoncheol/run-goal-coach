@@ -27,7 +27,9 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.GoalEntity;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.TimeInputWatcher;
 
 /** 목표 설정 화면. 입력을 검사한 뒤 시즌 개요 화면으로 넘긴다. */
 public class GoalActivity extends AppCompatActivity {
@@ -77,6 +79,13 @@ public class GoalActivity extends AppCompatActivity {
             tvPbDate.setText(Labels.dateDot(this, date));
         }));
         findViewById(R.id.btnNext).setOnClickListener(v -> onNext());
+
+        // 숫자만 입력해도 45:23, 1:55:00처럼 콜론이 들어간다.
+        TimeInputWatcher.attach(etGoalTime, etPbTime);
+        Motion.pressable(findViewById(R.id.btnNext), tvRaceDate, tvPbDate);
+        Motion.pressableChildren(tgRace);
+        Motion.pressableChildren(tgPb);
+        Motion.pressable(dayBoxes);
 
         CoachRepository repo = new CoachRepository(this);
         BackgroundTask.start(repo::goal, goal -> {
