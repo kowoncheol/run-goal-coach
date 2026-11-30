@@ -2,10 +2,14 @@ package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
 import android.widget.Button;
+import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.time.LocalDate;
@@ -21,6 +25,7 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.GoalEntity;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Prefs;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
 
 /**
@@ -28,6 +33,9 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
  * 있으면 대회까지 남은 날, 오늘 훈련, 이번 주 진행을 보여준다.
  */
 public class MainActivity extends AppCompatActivity {
+
+    private static final int MENU_EDIT_GOAL = 1;
+    private static final int MENU_RESET = 2;
 
     private CoachRepository repo;
 
@@ -61,15 +69,56 @@ public class MainActivity extends AppCompatActivity {
         btnSecondary = findViewById(R.id.btnSecondary);
         View rowHistory = findViewById(R.id.rowHistory);
         rowHistory.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
-        Motion.pressable(btnPrimary, btnSecondary, findViewById(R.id.cardToday), rowHistory);
+        View btnMore = findViewById(R.id.btnMore);
+        btnMore.setOnClickListener(this::showMenu);
+        Motion.pressable(btnPrimary, btnSecondary, findViewById(R.id.cardToday), rowHistory, btnMore);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         // 다른 화면에서 돌아오면 오늘 상태를 다시 읽는다.
+        reload();
+    }
+
+    private void reload() {
         LocalDate today = LocalDate.now();
         BackgroundTask.start(() -> load(today), s -> render(s, today));
+    }
+
+    private void showMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(Menu.NONE, MENU_EDIT_GOAL, Menu.NONE, R.string.menu_edit_goal);
+        menu.getMenu().add(Menu.NONE, MENU_RESET, Menu.NONE, R.string.menu_reset);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == MENU_EDIT_GOAL) {
+                startActivity(new Intent(this, GoalActivity.class));
+                return true;
+            }
+            if (item.getItemId() == MENU_RESET) {
+                confirmReset();
+                return true;
+            }
+            return false;
+        });
+        menu.show();
+    }
+
+    /** 되돌릴 수 없으므로 한 번 더 확인한 뒤 모두 지운다. */
+    private void confirmReset() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_title)
+                .setMessage(R.string.reset_message)
+                .setPositiveButton(R.string.reset_confirm, (d, w) -> BackgroundTask.start(() -> {
+                    repo.resetAll();
+                    return true;
+                }, done -> {
+                    Prefs.clear(this);
+                    Toast.makeText(this, R.string.reset_done, Toast.LENGTH_SHORT).show();
+                    reload();
+                }))
+                .setNegativeButton(R.string.reset_cancel, null)
+                .show();
     }
 
     private Screen load(LocalDate today) {
@@ -101,6 +150,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void render(Screen s, LocalDate today) {
+        findViewById(R.id.btnMore).setVisibility(s.goal == null ? View.GONE : View.VISIBLE);
         if (s.goal == null) {
             groupIntro.setVisibility(View.VISIBLE);
             groupDashboard.setVisibility(View.GONE);
