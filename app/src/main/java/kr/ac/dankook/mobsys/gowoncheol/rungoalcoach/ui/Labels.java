@@ -119,6 +119,8 @@ public final class Labels {
         switch (t) {
             case EASY:
                 return c.getString(R.string.type_easy);
+            case RECOVERY:
+                return c.getString(R.string.type_recovery);
             case LONG:
                 return c.getString(R.string.type_long);
             case TEMPO:
@@ -166,6 +168,7 @@ public final class Labels {
     public static String big(Context c, PlannedWorkout w) {
         switch (w.type()) {
             case EASY:
+            case RECOVERY:
                 return c.getString(R.string.big_minutes, w.durationMin());
             case LONG:
             case RACE:
@@ -184,6 +187,7 @@ public final class Labels {
         String fast = pace(w.paceFastSecPerKm());
         switch (w.type()) {
             case EASY:
+            case RECOVERY:
                 return c.getString(R.string.row_easy,
                         paceRange(c, w.paceFastSecPerKm(), w.paceSlowSecPerKm()), km(w.distanceKm()));
             case LONG:

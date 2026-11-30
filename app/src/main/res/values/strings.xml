@@ -128,6 +128,7 @@
 
     <!-- 훈련 유형 -->
     <string name="type_easy">가벼운 달리기</string>
+    <string name="type_recovery">회복 달리기</string>
     <string name="type_long">긴 거리 달리기</string>
     <string name="type_tempo">지속주</string>
     <string name="type_interval">인터벌</string>
@@ -155,6 +156,7 @@
     <string name="rest_one_minute">1분</string>
     <string name="rx_note_quality">준비운동·정리운동 각 %1$d분 · 총 %2$s KM</string>
     <string name="rx_note_easy">대화할 수 있을 만큼 편한 속도로 뛰어요.</string>
+    <string name="rx_note_recovery">전날 훈련 다음이라 평소보다 짧고 느리게 뛰어요.</string>
     <string name="result_done">완료</string>
     <string name="result_missed">미완료</string>
     <string name="label_actual_distance">실제 거리 (KM)</string>
