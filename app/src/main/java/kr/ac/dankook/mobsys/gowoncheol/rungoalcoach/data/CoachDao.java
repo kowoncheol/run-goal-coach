@@ -30,6 +30,9 @@ public interface CoachDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void savePlan(PlanEntity plan);
 
+    @Query("SELECT * FROM weekly_plan ORDER BY weekStartEpochDay")
+    List<PlanEntity> allPlans();
+
     @Query("SELECT * FROM planned_workout WHERE weekStartEpochDay = :weekStart "
             + "ORDER BY dateEpochDay")
     List<WorkoutEntity> workouts(long weekStart);
@@ -47,6 +50,9 @@ public interface CoachDao {
 
     @Query("SELECT * FROM workout_result WHERE dateEpochDay BETWEEN :from AND :to")
     List<ResultEntity> results(long from, long to);
+
+    @Query("SELECT * FROM workout_result")
+    List<ResultEntity> allResults();
 
     @Query("SELECT * FROM workout_result WHERE dateEpochDay = :date")
     ResultEntity result(long date);

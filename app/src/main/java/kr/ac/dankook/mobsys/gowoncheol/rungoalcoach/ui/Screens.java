@@ -9,14 +9,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
 /** 모든 화면이 함께 쓰는 도우미. */
 public final class Screens {
-
-    /** DB 작업용 백그라운드 스레드. 하나만 써서 작업 순서를 지킨다. */
-    public static final ExecutorService IO = Executors.newSingleThreadExecutor();
 
     private Screens() {
     }

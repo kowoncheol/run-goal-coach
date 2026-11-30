@@ -4,51 +4,44 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
 
-import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalAssessment;
-import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalAssessor;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalForm;
-import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalInput;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalIssue;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalValidator;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.RaceDistance;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.TimeText;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.GoalEntity;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
 
-/** 목표 설정 화면. */
+/** 목표 설정 화면. 입력을 검사한 뒤 시즌 개요 화면으로 넘긴다. */
 public class GoalActivity extends AppCompatActivity {
 
-    private CoachRepository repo;
-
-    private RadioGroup rgRace;
-    private RadioGroup rgPb;
-    private Button btnRaceDate;
-    private Button btnPbDate;
+    private MaterialButtonToggleGroup tgRace;
+    private MaterialButtonToggleGroup tgPb;
+    private TextView tvRaceDate;
+    private TextView tvPbDate;
     private EditText etGoalTime;
     private EditText etPbTime;
     private EditText etWeeklyKm;
     private EditText etLongestKm;
     private TextView tvIssues;
-    private final CheckBox[] dayBoxes = new CheckBox[7];
+    private CheckBox[] dayBoxes;
 
     private LocalDate raceDate;
     private LocalDate pbDate;
@@ -59,42 +52,36 @@ public class GoalActivity extends AppCompatActivity {
         Screens.enableEdgeToEdge(this);
         setContentView(R.layout.activity_goal);
         Screens.applySystemBarPadding(this, R.id.main);
-        repo = new CoachRepository(this);
 
-        rgRace = findViewById(R.id.rgRace);
-        rgPb = findViewById(R.id.rgPb);
-        btnRaceDate = findViewById(R.id.btnRaceDate);
-        btnPbDate = findViewById(R.id.btnPbDate);
+        tgRace = findViewById(R.id.tgRace);
+        tgPb = findViewById(R.id.tgPb);
+        tvRaceDate = findViewById(R.id.tvRaceDate);
+        tvPbDate = findViewById(R.id.tvPbDate);
         etGoalTime = findViewById(R.id.etGoalTime);
         etPbTime = findViewById(R.id.etPbTime);
         etWeeklyKm = findViewById(R.id.etWeeklyKm);
         etLongestKm = findViewById(R.id.etLongestKm);
         tvIssues = findViewById(R.id.tvIssues);
+        // 월요일부터 일요일 순서
+        dayBoxes = new CheckBox[] {
+                findViewById(R.id.cbMon), findViewById(R.id.cbTue), findViewById(R.id.cbWed),
+                findViewById(R.id.cbThu), findViewById(R.id.cbFri), findViewById(R.id.cbSat),
+                findViewById(R.id.cbSun)};
 
-        LinearLayout dayRow = findViewById(R.id.dayBoxes);
-        for (DayOfWeek d : DayOfWeek.values()) {
-            CheckBox box = new CheckBox(this);
-            box.setText(Labels.day(this, d));
-            box.setLayoutParams(new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            dayBoxes[d.getValue() - 1] = box;
-            dayRow.addView(box);
-        }
-
-        btnRaceDate.setOnClickListener(v -> pickDate(raceDate, date -> {
+        tvRaceDate.setOnClickListener(v -> pickDate(raceDate, date -> {
             raceDate = date;
-            btnRaceDate.setText(Labels.date(this, date));
+            tvRaceDate.setText(Labels.dateDot(this, date));
         }));
-        btnPbDate.setOnClickListener(v -> pickDate(pbDate, date -> {
+        tvPbDate.setOnClickListener(v -> pickDate(pbDate, date -> {
             pbDate = date;
-            btnPbDate.setText(Labels.date(this, date));
+            tvPbDate.setText(Labels.dateDot(this, date));
         }));
-        findViewById(R.id.btnSave).setOnClickListener(v -> onSave());
+        findViewById(R.id.btnNext).setOnClickListener(v -> onNext());
 
-        Screens.IO.execute(() -> {
-            GoalEntity goal = repo.goal();
+        CoachRepository repo = new CoachRepository(this);
+        BackgroundTask.start(repo::goal, goal -> {
             if (goal != null) {
-                runOnUiThread(() -> fill(goal));
+                fill(goal);
             }
         });
     }
@@ -112,21 +99,21 @@ public class GoalActivity extends AppCompatActivity {
 
     /** 저장된 목표로 입력 칸을 채운다. */
     private void fill(GoalEntity g) {
-        rgRace.check(RaceDistance.valueOf(g.raceDistance) == RaceDistance.HALF
-                ? R.id.rbRaceHalf : R.id.rbRace10k);
+        tgRace.check(RaceDistance.valueOf(g.raceDistance) == RaceDistance.HALF
+                ? R.id.btnRaceHalf : R.id.btnRace10k);
         raceDate = LocalDate.ofEpochDay(g.raceDateEpochDay);
-        btnRaceDate.setText(Labels.date(this, raceDate));
+        tvRaceDate.setText(Labels.dateDot(this, raceDate));
         etGoalTime.setText(TimeText.formatDuration(g.goalSeconds));
         if (g.pbMeters <= 5000) {
-            rgPb.check(R.id.rbPb5k);
+            tgPb.check(R.id.btnPb5k);
         } else if (g.pbMeters <= 10000) {
-            rgPb.check(R.id.rbPb10k);
+            tgPb.check(R.id.btnPb10k);
         } else {
-            rgPb.check(R.id.rbPbHalf);
+            tgPb.check(R.id.btnPbHalf);
         }
         etPbTime.setText(TimeText.formatDuration(g.pbSeconds));
         pbDate = LocalDate.ofEpochDay(g.pbDateEpochDay);
-        btnPbDate.setText(Labels.date(this, pbDate));
+        tvPbDate.setText(Labels.dateDot(this, pbDate));
         etWeeklyKm.setText(number(g.usualWeeklyKm));
         etLongestKm.setText(number(g.longestRecentKm));
         Set<DayOfWeek> days = CoachRepository.daysFromMask(g.availableDaysMask);
@@ -144,7 +131,7 @@ public class GoalActivity extends AppCompatActivity {
         tvIssues.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    private void onSave() {
+    private void onNext() {
         int goalSec = TimeText.parseSeconds(etGoalTime.getText().toString());
         int pbSec = TimeText.parseSeconds(etPbTime.getText().toString());
         String weeklyText = etWeeklyKm.getText().toString().trim();
@@ -167,11 +154,11 @@ public class GoalActivity extends AppCompatActivity {
             return;
         }
 
-        RaceDistance race = rgRace.getCheckedRadioButtonId() == R.id.rbRaceHalf
+        RaceDistance race = tgRace.getCheckedButtonId() == R.id.btnRaceHalf
                 ? RaceDistance.HALF : RaceDistance.TEN_K;
-        int pbId = rgPb.getCheckedRadioButtonId();
-        double pbMeters = pbId == R.id.rbPb5k ? 5000
-                : pbId == R.id.rbPbHalf ? RaceDistance.HALF.meters() : RaceDistance.TEN_K.meters();
+        int pbId = tgPb.getCheckedButtonId();
+        double pbMeters = pbId == R.id.btnPb5k ? 5000
+                : pbId == R.id.btnPbHalf ? RaceDistance.HALF.meters() : RaceDistance.TEN_K.meters();
         Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
         for (DayOfWeek d : DayOfWeek.values()) {
             if (dayBoxes[d.getValue() - 1].isChecked()) {
@@ -179,14 +166,13 @@ public class GoalActivity extends AppCompatActivity {
             }
         }
 
-        LocalDate today = LocalDate.now();
         GoalForm form = GoalForm.builder()
                 .raceDistance(race).raceDate(raceDate).goalSeconds(goalSec)
                 .pb(pbMeters, pbSec, pbDate)
                 .usualWeeklyKm(weeklyKm).longestRecentKm(longestKm)
                 .availableDayCount(days.size())
                 .build();
-        Set<GoalIssue> issues = GoalValidator.validate(form, today);
+        Set<GoalIssue> issues = GoalValidator.validate(form, LocalDate.now());
 
         StringBuilder errors = new StringBuilder();
         StringBuilder warnings = new StringBuilder();
@@ -195,27 +181,13 @@ public class GoalActivity extends AppCompatActivity {
             if (target.length() > 0) {
                 target.append('\n');
             }
-            target.append("• ").append(Labels.goalIssue(this, issue));
+            target.append(Labels.goalIssue(this, issue));
         }
         if (errors.length() > 0) {
             showIssues(errors.toString());
             return;
         }
         showIssues("");
-
-        double weeks = ChronoUnit.DAYS.between(today, raceDate) / 7.0;
-        GoalAssessment assessment = GoalAssessor.assess(
-                new GoalInput(race, goalSec, pbMeters, pbSec, weeks, weeklyKm));
-        StringBuilder message = new StringBuilder(Labels.grade(this, assessment.grade()));
-        message.append('\n').append(getString(R.string.goal_recommended,
-                TimeText.formatDuration(assessment.recommendedSeconds())));
-        if (assessment.halfPredictionCaution()) {
-            message.append('\n').append(getString(R.string.goal_half_caution));
-        }
-        if (warnings.length() > 0) {
-            message.append("\n\n").append(warnings);
-        }
-        message.append("\n\n").append(getString(R.string.disclaimer));
 
         GoalEntity goal = new GoalEntity();
         goal.raceDistance = race.name();
@@ -228,24 +200,9 @@ public class GoalActivity extends AppCompatActivity {
         goal.longestRecentKm = longestKm;
         goal.availableDaysMask = CoachRepository.maskFromDays(days);
 
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.goal_check_title)
-                .setMessage(message.toString())
-                .setPositiveButton(R.string.goal_start, (dialog, which) -> save(goal, today))
-                .setNegativeButton(R.string.goal_edit, null)
-                .show();
-    }
-
-    private void save(GoalEntity goal, LocalDate today) {
-        Screens.IO.execute(() -> {
-            repo.saveGoal(goal, today);
-            runOnUiThread(() -> {
-                Intent intent = new Intent(this, PlanActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK
-                        | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            });
-        });
+        Intent intent = new Intent(this, SeasonActivity.class);
+        goal.putInto(intent);
+        intent.putExtra(SeasonActivity.EXTRA_WARNINGS, warnings.toString());
+        startActivity(intent);
     }
 }

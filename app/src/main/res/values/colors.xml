@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 해 질 녘 하늘 바탕 -->
+    <color name="sky_1">#FF2B353B</color>
+    <color name="sky_2">#FF1C2327</color>
+    <color name="sky_3">#FF121618</color>
+
+    <!-- 글자 -->
+    <color name="text_1">#FFECEFEA</color>
+    <color name="text_2">#FFA3ADAD</color>
+    <color name="text_3">#FF6E7878</color>
+
+    <!-- 얇은 선 -->
+    <color name="hair">#38ECEFEA</color>
+    <color name="hair_2">#1FECEFEA</color>
+
+    <!-- 강조색 하나와 그 위 글자 -->
+    <color name="accent">#FFF0553A</color>
+    <color name="on_accent">#FF1C0702</color>
+    <color name="accent_soft">#1FF0553A</color>
+
+    <!-- 미완료·주의 -->
+    <color name="warn">#FFE6B35E</color>
+    <color name="on_warn">#FF1C1405</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>
