@@ -399,27 +399,62 @@ public final class WeeklyPlanner {
             return (reps * stage.repMeters + (reps - 1) * stage.recoveryMeters) / 1000.0;
         }
 
+        /**
+         * 남은 거리를 가벼운 달리기 날에 나눈다 (6.2절).
+         * 질 훈련·긴 거리 다음 날은 회복 달리기로 다른 날의 70% 길이만 뛴다.
+         * 한 번이라도 최소 20분이 안 되면 뒤쪽 날부터 휴식으로 바꾼다.
+         */
         private void fillEasy(Map<DayOfWeek, PlannedWorkout> byDay, List<DayOfWeek> easyDays,
                               double remainingKm, double capKm) {
             double maxKm = Math.min(spikeLimitKm, capKm);
-            int count = easyDays.size();
-            while (count > 0
-                    && paces.easyMinutesForKm(remainingKm / count) < Rules.MIN_EASY_MIN) {
-                count--;
+            double minKm = paces.easyKmForMinutes(Rules.MIN_EASY_MIN);
+            List<DayOfWeek> days = new ArrayList<>(easyDays);
+            while (!days.isEmpty()) {
+                int recovery = 0;
+                for (DayOfWeek d : days) {
+                    if (afterHardDay(d, byDay)) {
+                        recovery++;
+                    }
+                }
+                int easy = days.size() - recovery;
+                double recoveryKm;
+                double easyKm;
+                if (easy == 0) {
+                    recoveryKm = remainingKm / recovery;
+                    easyKm = 0;
+                } else {
+                    double unit = remainingKm / (easy + recovery * Rules.RECOVERY_SHARE);
+                    recoveryKm = Math.max(unit * Rules.RECOVERY_SHARE, minKm);
+                    easyKm = (remainingKm - recovery * recoveryKm) / easy;
+                }
+                boolean fits = (recovery == 0 || recoveryKm >= minKm) && (easy == 0 || easyKm >= minKm);
+                if (fits) {
+                    for (DayOfWeek d : days) {
+                        boolean isRecovery = afterHardDay(d, byDay);
+                        byDay.put(d, easyRun(d, Math.min(isRecovery ? recoveryKm : easyKm, maxKm),
+                                isRecovery));
+                    }
+                    return;
+                }
+                days.remove(days.size() - 1);
             }
-            if (count == 0) {
-                return;
-            }
-            double perKm = Math.min(remainingKm / count, maxKm);
-            int rounded = (int) Math.floor(paces.easyMinutesForKm(perKm) + 1e-9);
-            rounded = Math.max(rounded, (int) Rules.MIN_EASY_MIN);
-            for (DayOfWeek d : easyDays.subList(0, count)) {
-                byDay.put(d, PlannedWorkout.on(dateOf(d), WorkoutType.EASY)
-                        .durationMin(rounded)
-                        .distanceKm(paces.easyKmForMinutes(rounded))
-                        .pace(paces.easyFastSecPerKm(), paces.easySlowSecPerKm())
-                        .build());
-            }
+        }
+
+        private PlannedWorkout easyRun(DayOfWeek d, double km, boolean recovery) {
+            int minutes = (int) Math.floor(paces.easyMinutesForKm(km) + 1e-9);
+            minutes = Math.max(minutes, (int) Rules.MIN_EASY_MIN);
+            return PlannedWorkout.on(dateOf(d), recovery ? WorkoutType.RECOVERY : WorkoutType.EASY)
+                    .durationMin(minutes)
+                    .distanceKm(paces.easyKmForMinutes(minutes))
+                    .pace(recovery ? paces.recoveryFastSecPerKm() : paces.easyFastSecPerKm(),
+                            recovery ? paces.recoverySlowSecPerKm() : paces.easySlowSecPerKm())
+                    .build();
+        }
+
+        /** 전날(주가 이어진다고 보고 일요일 다음은 월요일) 질 훈련이나 긴 거리 달리기가 있는지. */
+        private boolean afterHardDay(DayOfWeek d, Map<DayOfWeek, PlannedWorkout> byDay) {
+            PlannedWorkout prev = byDay.get(d.minus(1));
+            return prev != null && prev.type().isHard();
         }
 
         // ---- 날짜 ----

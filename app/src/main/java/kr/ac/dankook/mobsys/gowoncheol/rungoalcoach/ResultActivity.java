@@ -23,6 +23,7 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.ResultValidator;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.TimeText;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WeeklyPlan;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutResult;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.WorkoutType;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
@@ -121,10 +122,12 @@ public class ResultActivity extends AppCompatActivity {
         String note = getString(R.string.rx_note_quality, w.warmupMin(), Labels.km(w.distanceKm()));
         switch (w.type()) {
             case EASY:
+            case RECOVERY:
                 setPair(1, R.string.label_pace, paceRange);
                 setPair(2, R.string.label_distance, Labels.km(w.distanceKm()) + " " + km);
                 setPair(3, 0, null);
-                note = getString(R.string.rx_note_easy);
+                note = getString(w.type() == WorkoutType.RECOVERY
+                        ? R.string.rx_note_recovery : R.string.rx_note_easy);
                 break;
             case LONG:
                 setPair(1, R.string.label_pace, paceRange);
