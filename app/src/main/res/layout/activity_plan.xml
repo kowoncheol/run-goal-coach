@@ -13,8 +13,14 @@
         android:layout_height="56dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="24dp"
+        android:paddingStart="8dp"
         android:paddingEnd="8dp">
+
+        <ImageButton
+            android:id="@+id/btnHome"
+            style="@style/IconButton"
+            android:contentDescription="@string/cd_home"
+            android:src="@drawable/ic_home" />
 
         <TextView
             android:id="@+id/tvTitle"
@@ -22,18 +28,6 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
-
-        <ImageButton
-            android:id="@+id/btnPrevWeek"
-            style="@style/IconButton"
-            android:contentDescription="@string/cd_prev_week"
-            android:src="@drawable/ic_chevron_left" />
-
-        <ImageButton
-            android:id="@+id/btnNextWeek"
-            style="@style/IconButton"
-            android:contentDescription="@string/cd_next_week"
-            android:src="@drawable/ic_chevron_right" />
 
         <ImageButton
             android:id="@+id/btnMore"
