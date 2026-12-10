@@ -110,6 +110,12 @@
     <string name="label_easy_pace">이지 페이스</string>
     <string name="label_interval_pace">인터벌 페이스</string>
     <string name="season_note">매주 계획대로 진행할 때의 예상 훈련량이에요. 피드백에 따라 달라져요.</string>
+    <string name="season_chart_title">예상 주간 거리 (KM)</string>
+    <string name="season_plateau">요일 수와 1회 훈련 한도 때문에 주간 거리가 %1$s KM 근처에서 더 늘지 않아요. 더 늘리려면 훈련할 수 있는 요일을 늘려 보세요.</string>
+    <string name="chart_start_sub">%1$02d.%2$02d · %3$s KM</string>
+    <string name="chart_race_sub">%1$02d.%2$02d · 대회 %3$s</string>
+    <string name="race_name_10k">10K</string>
+    <string name="race_name_half">하프</string>
     <string name="btn_start">이대로 시작</string>
     <string name="btn_edit_goal">목표 수정</string>
     <string name="chart_start">START</string>

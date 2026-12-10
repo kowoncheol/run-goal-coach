@@ -10,7 +10,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Locale;
 
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalAssessment;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalAssessor;
@@ -130,14 +129,26 @@ public class SeasonActivity extends AppCompatActivity {
         int current = Math.min(Math.max(s.currentIndex, 0), n - 1);
         LocalDate start = s.weeks.get(0).weekStart();
         LocalDate race = LocalDate.ofEpochDay(goal.raceDateEpochDay);
-        double raceKm = RaceDistance.valueOf(goal.raceDistance).meters() / 1000.0;
-        String startSub = String.format(Locale.ROOT, "%02d.%02d · %s KM", start.getMonthValue(),
+        String raceName = getString(RaceDistance.valueOf(goal.raceDistance) == RaceDistance.HALF
+                ? R.string.race_name_half : R.string.race_name_10k);
+        String startSub = getString(R.string.chart_start_sub, start.getMonthValue(),
                 start.getDayOfMonth(), Labels.km(km[0]));
-        String raceSub = String.format(Locale.ROOT, "%02d.%02d · %s KM", race.getMonthValue(),
-                race.getDayOfMonth(), Labels.km(raceKm));
+        // RACE 아래에는 그 주 훈련량이 아니라 대회 자체를 적는다.
+        String raceSub = getString(R.string.chart_race_sub, race.getMonthValue(),
+                race.getDayOfMonth(), raceName);
         SeasonChartView chart = findViewById(R.id.seasonChart);
         chart.setData(km, phases, current,
                 getString(R.string.chart_now, current + 1, Labels.km(km[current])), startSub, raceSub);
+
+        // 주간 거리가 한도 때문에 멈춰 있으면 이유를 알려 준다.
+        double plateau = SeasonProjection.plateauKm(s.weeks);
+        TextView tvPlateau = findViewById(R.id.tvPlateau);
+        if (!Double.isNaN(plateau)) {
+            tvPlateau.setText(getString(R.string.season_plateau, Labels.km(plateau)));
+            tvPlateau.setVisibility(View.VISIBLE);
+        } else {
+            tvPlateau.setVisibility(View.GONE);
+        }
     }
 
     private void start() {

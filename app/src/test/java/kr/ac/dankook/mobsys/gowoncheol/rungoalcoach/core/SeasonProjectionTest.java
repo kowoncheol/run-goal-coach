@@ -3,6 +3,8 @@ package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Test;
@@ -41,5 +43,38 @@ public class SeasonProjectionTest {
         assertTrue(peak > season.get(0).totalKm());
         assertTrue(season.get(14).totalKm() < peak);
         assertTrue(season.get(15).totalKm() < season.get(14).totalKm());
+    }
+
+    // ---- 주간 거리가 더 늘지 않는 구간 ----
+
+    private static List<WeekProjection> weeks(Phase[] phases, double... km) {
+        List<WeekProjection> list = new ArrayList<>();
+        LocalDate d = LocalDate.of(2026, 11, 30);
+        for (int i = 0; i < km.length; i++) {
+            list.add(new WeekProjection(d.plusWeeks(i), phases[i], km[i]));
+        }
+        return list;
+    }
+
+    private static final Phase B = Phase.BUILD;
+    private static final Phase T = Phase.TAPER;
+    private static final Phase R = Phase.RACE_WEEK;
+
+    @Test
+    public void flatLastThreeWeeksBeforeTaperIsAPlateau() {
+        List<WeekProjection> w = weeks(new Phase[] {B, B, B, T, R}, 35.0, 35.2, 35.0, 21.0, 0.0);
+        assertEquals(35.2, SeasonProjection.plateauKm(w), 1e-9);
+    }
+
+    @Test
+    public void stillGrowingIsNotAPlateau() {
+        List<WeekProjection> w = weeks(new Phase[] {B, B, B, B, T, R}, 35.0, 38.4, 42.0, 44.2, 26.5, 0.0);
+        assertTrue(Double.isNaN(SeasonProjection.plateauKm(w)));
+    }
+
+    @Test
+    public void tooFewWeeksBeforeTaperIsNotJudged() {
+        List<WeekProjection> w = weeks(new Phase[] {B, B, T, R}, 35.0, 35.0, 21.0, 0.0);
+        assertTrue(Double.isNaN(SeasonProjection.plateauKm(w)));
     }
 }
