@@ -64,4 +64,31 @@ public final class SeasonProjection {
         }
         return weeks;
     }
+
+    /** 테이퍼 전 마지막 몇 주를 보고 주간 거리가 멈췄는지 판단한다. */
+    private static final int PLATEAU_WEEKS = 3;
+    private static final double PLATEAU_SPREAD = 0.03;
+
+    /**
+     * 테이퍼 전 마지막 3주의 거리 차이가 최댓값의 3% 이내면, 1회 훈련 한도 때문에
+     * 주간 거리가 더 늘지 않는 것으로 보고 그 최댓값을 돌려준다. 아니면 NaN.
+     */
+    public static double plateauKm(List<WeekProjection> weeks) {
+        List<Double> before = new ArrayList<>();
+        for (WeekProjection w : weeks) {
+            if (w.phase() == Phase.BASE || w.phase() == Phase.BUILD) {
+                before.add(w.totalKm());
+            }
+        }
+        if (before.size() < PLATEAU_WEEKS) {
+            return Double.NaN;
+        }
+        double min = Double.MAX_VALUE;
+        double max = 0;
+        for (double km : before.subList(before.size() - PLATEAU_WEEKS, before.size())) {
+            min = Math.min(min, km);
+            max = Math.max(max, km);
+        }
+        return max - min <= max * PLATEAU_SPREAD ? max : Double.NaN;
+    }
 }

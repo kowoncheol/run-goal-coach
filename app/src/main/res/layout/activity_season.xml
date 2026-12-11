@@ -71,11 +71,29 @@
                 android:layout_marginTop="10dp"
                 android:textColor="@color/accent" />
 
+            <TextView
+                style="@style/Text.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="24dp"
+                android:text="@string/season_chart_title" />
+
             <kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.SeasonChartView
                 android:id="@+id/seasonChart"
                 android:layout_width="match_parent"
                 android:layout_height="280dp"
-                android:layout_marginTop="12dp" />
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/tvPlateau"
+                style="@style/Text.Note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginEnd="24dp"
+                android:textColor="@color/text_2"
+                android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
