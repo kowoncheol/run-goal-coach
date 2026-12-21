@@ -146,7 +146,11 @@ public final class CoachRepository {
             // 이미 지난 주인데 계획이 없으면 새로 만들지 않는다.
             return null;
         }
+        return buildPlan(goal, weekStart, planDate);
+    }
 
+    /** planDate부터의 계획을 만들어 저장한다. */
+    private WeeklyPlan buildPlan(GoalEntity goal, LocalDate weekStart, LocalDate planDate) {
         TrainingHistory history = historyBefore(weekStart);
         PlanRequest request = requestBuilder(goal, planDate)
                 .longestRecentKm(longestRecentKm(goal, planDate))
@@ -286,10 +290,28 @@ public final class CoachRepository {
             // 이 주의 판정과 미리 만든 다음 주 이후 계획은 바뀐 기록으로 다시 만든다.
             // 이미 시작한 이번 주 계획은 남겨 둔다.
             long weekStart = monday(date).toEpochDay();
-            long firstReplan = Math.max(weekStart, monday(today).toEpochDay()) + 7;
+            long thisWeek = monday(today).toEpochDay();
+            long firstReplan = Math.max(weekStart, thisWeek) + 7;
+            PlanEntity current = dao.plan(thisWeek);
+            boolean fullWeek = current != null && !current.partialWeek;
+            boolean replanThisWeek = weekStart < thisWeek && current != null
+                    && dao.results(thisWeek, thisWeek + 6).isEmpty();
+            if (replanThisWeek) {
+                // 월요일에 앱을 먼저 열고 나서 지난 일요일 기록을 넣는 경우:
+                // 이번 주 기록이 아직 없으면 이번 주 계획도 바뀐 기록으로 다시 만든다.
+                firstReplan = thisWeek;
+            }
             dao.deleteFeedbackFrom(weekStart);
             dao.deleteWorkoutsFrom(firstReplan);
             dao.deletePlansFrom(firstReplan);
+            if (replanThisWeek) {
+                // 원래 온전한 한 주였으면 월요일부터, 아니면 오늘부터 다시 만든다.
+                GoalEntity goal = dao.goal();
+                LocalDate start = LocalDate.ofEpochDay(Math.max(thisWeek, goal.programStartEpochDay));
+                LocalDate planDate = fullWeek ? LocalDate.ofEpochDay(thisWeek)
+                        : (today.isAfter(start) ? today : start);
+                buildPlan(goal, LocalDate.ofEpochDay(thisWeek), planDate);
+            }
         });
     }
 
@@ -345,7 +367,8 @@ public final class CoachRepository {
         }
         e.notes = notes.toString();
         e.signal = feedback.signal().name();
-        e.completionRate = feedback.completionRate();
+        // 분모가 0이면 NaN인데 SQLite는 NaN을 NULL로 바꿔 NOT NULL 열에 넣지 못한다.
+        e.completionRate = Double.isNaN(feedback.completionRate()) ? -1 : feedback.completionRate();
         e.plannedKm = feedback.plannedKm();
         e.actualKm = feedback.actualKm();
         e.nextHistory = HistoryColumns.from(next);
@@ -364,8 +387,8 @@ public final class CoachRepository {
         long thisWeek = monday(today).toEpochDay();
         List<PlanEntity> plans = dao.allPlans();
         List<WeekSummary> list = new ArrayList<>();
-        for (int i = plans.size() - 1; i >= 0; i--) {
-            PlanEntity p = plans.get(i);
+        // 판정은 지난주 판정을 참고하므로 오래된 주부터 판정하고, 목록은 최근 주부터 보여 준다.
+        for (PlanEntity p : plans) {
             if (p.weekStartEpochDay >= thisWeek) {
                 continue;
             }
@@ -397,10 +420,16 @@ public final class CoachRepository {
                 basis = judged != null ? judged.basis() : null;
             }
             int weekNo = goal != null ? weekNumber(goal, weekStart) : 0;
-            list.add(new WeekSummary(weekStart, weekNo, plan.phase(), planned, completed,
+            list.add(0, new WeekSummary(weekStart, weekNo, plan.phase(), planned, completed,
                     plan.totalKm(), doneKm, basis));
         }
         return list;
+    }
+
+    /** 바로 지난주에 계획이 있었으면 그 주 월요일, 없으면 null. 홈의 지난주 결과 버튼에 쓴다. */
+    public LocalDate lastFinishedWeek(LocalDate today) {
+        LocalDate lastWeek = monday(today).minusWeeks(1);
+        return dao.plan(lastWeek.toEpochDay()) != null ? lastWeek : null;
     }
 
     // ---- 기록 내보내기 (5주차 파일 입출력) ----

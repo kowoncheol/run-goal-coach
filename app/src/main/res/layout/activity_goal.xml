@@ -75,13 +75,14 @@
                     android:layout_height="wrap_content"
                     android:text="@string/label_race_date" />
 
-                <TextView
-                    android:id="@+id/tvRaceDate"
+                <EditText
+                    android:id="@+id/etRaceDate"
+                    android:importantForAutofill="no"
                     style="@style/Field"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:hint="@string/hint_pick_date" />
+                    android:digits="0123456789."
+                    android:inputType="date"
+                    android:maxLength="10"
+                    android:hint="@string/hint_date" />
             </LinearLayout>
             <Space android:layout_width="20dp" android:layout_height="1dp" />
             <LinearLayout
@@ -178,13 +179,14 @@
                     android:layout_height="wrap_content"
                     android:text="@string/label_pb_date" />
 
-                <TextView
-                    android:id="@+id/tvPbDate"
+                <EditText
+                    android:id="@+id/etPbDate"
+                    android:importantForAutofill="no"
                     style="@style/Field"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:hint="@string/hint_pick_date" />
+                    android:digits="0123456789."
+                    android:inputType="date"
+                    android:maxLength="10"
+                    android:hint="@string/hint_date" />
             </LinearLayout>
             </LinearLayout>
 

@@ -1,6 +1,5 @@
 package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach;
 
-import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -18,6 +17,7 @@ import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
 
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.DateText;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalForm;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalIssue;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.GoalValidator;
@@ -26,6 +26,7 @@ import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.core.TimeText;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.CoachRepository;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.data.GoalEntity;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.BackgroundTask;
+import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.DateInputWatcher;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Labels;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Motion;
 import kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui.Screens;
@@ -36,17 +37,14 @@ public class GoalActivity extends AppCompatActivity {
 
     private MaterialButtonToggleGroup tgRace;
     private MaterialButtonToggleGroup tgPb;
-    private TextView tvRaceDate;
-    private TextView tvPbDate;
+    private EditText etRaceDate;
+    private EditText etPbDate;
     private EditText etGoalTime;
     private EditText etPbTime;
     private EditText etWeeklyKm;
     private EditText etLongestKm;
     private TextView tvIssues;
     private CheckBox[] dayBoxes;
-
-    private LocalDate raceDate;
-    private LocalDate pbDate;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,8 +55,8 @@ public class GoalActivity extends AppCompatActivity {
 
         tgRace = findViewById(R.id.tgRace);
         tgPb = findViewById(R.id.tgPb);
-        tvRaceDate = findViewById(R.id.tvRaceDate);
-        tvPbDate = findViewById(R.id.tvPbDate);
+        etRaceDate = findViewById(R.id.etRaceDate);
+        etPbDate = findViewById(R.id.etPbDate);
         etGoalTime = findViewById(R.id.etGoalTime);
         etPbTime = findViewById(R.id.etPbTime);
         etWeeklyKm = findViewById(R.id.etWeeklyKm);
@@ -70,19 +68,13 @@ public class GoalActivity extends AppCompatActivity {
                 findViewById(R.id.cbThu), findViewById(R.id.cbFri), findViewById(R.id.cbSat),
                 findViewById(R.id.cbSun)};
 
-        tvRaceDate.setOnClickListener(v -> pickDate(raceDate, date -> {
-            raceDate = date;
-            tvRaceDate.setText(Labels.dateDot(this, date));
-        }));
-        tvPbDate.setOnClickListener(v -> pickDate(pbDate, date -> {
-            pbDate = date;
-            tvPbDate.setText(Labels.dateDot(this, date));
-        }));
         findViewById(R.id.btnNext).setOnClickListener(v -> onNext());
 
         // 숫자만 입력해도 45:23, 1:55:00처럼 콜론이 들어간다.
         TimeInputWatcher.attach(etGoalTime, etPbTime);
-        Motion.pressable(findViewById(R.id.btnNext), tvRaceDate, tvPbDate);
+        // 날짜도 숫자 8자리만 입력하면 2027.03.21처럼 점이 들어간다.
+        DateInputWatcher.attach(etRaceDate, etPbDate);
+        Motion.pressable(findViewById(R.id.btnNext));
         Motion.pressableChildren(tgRace);
         Motion.pressableChildren(tgPb);
         Motion.pressable(dayBoxes);
@@ -95,23 +87,11 @@ public class GoalActivity extends AppCompatActivity {
         });
     }
 
-    private interface DateCallback {
-        void onDate(LocalDate date);
-    }
-
-    private void pickDate(LocalDate initial, DateCallback callback) {
-        LocalDate d = initial != null ? initial : LocalDate.now();
-        new DatePickerDialog(this,
-                (view, year, month, day) -> callback.onDate(LocalDate.of(year, month + 1, day)),
-                d.getYear(), d.getMonthValue() - 1, d.getDayOfMonth()).show();
-    }
-
     /** 저장된 목표로 입력 칸을 채운다. */
     private void fill(GoalEntity g) {
         tgRace.check(RaceDistance.valueOf(g.raceDistance) == RaceDistance.HALF
                 ? R.id.btnRaceHalf : R.id.btnRace10k);
-        raceDate = LocalDate.ofEpochDay(g.raceDateEpochDay);
-        tvRaceDate.setText(Labels.dateDot(this, raceDate));
+        etRaceDate.setText(DateText.format(LocalDate.ofEpochDay(g.raceDateEpochDay)));
         etGoalTime.setText(TimeText.formatDuration(g.goalSeconds));
         if (g.pbMeters <= 5000) {
             tgPb.check(R.id.btnPb5k);
@@ -121,8 +101,7 @@ public class GoalActivity extends AppCompatActivity {
             tgPb.check(R.id.btnPbHalf);
         }
         etPbTime.setText(TimeText.formatDuration(g.pbSeconds));
-        pbDate = LocalDate.ofEpochDay(g.pbDateEpochDay);
-        tvPbDate.setText(Labels.dateDot(this, pbDate));
+        etPbDate.setText(DateText.format(LocalDate.ofEpochDay(g.pbDateEpochDay)));
         etWeeklyKm.setText(number(g.usualWeeklyKm));
         etLongestKm.setText(number(g.longestRecentKm));
         Set<DayOfWeek> days = CoachRepository.daysFromMask(g.availableDaysMask);
@@ -145,8 +124,17 @@ public class GoalActivity extends AppCompatActivity {
         int pbSec = TimeText.parseSeconds(etPbTime.getText().toString());
         String weeklyText = etWeeklyKm.getText().toString().trim();
         String longestText = etLongestKm.getText().toString().trim();
-        if (raceDate == null || pbDate == null || weeklyText.isEmpty() || longestText.isEmpty()) {
+        String raceDateText = etRaceDate.getText().toString().trim();
+        String pbDateText = etPbDate.getText().toString().trim();
+        if (raceDateText.isEmpty() || pbDateText.isEmpty()
+                || weeklyText.isEmpty() || longestText.isEmpty()) {
             showIssues(getString(R.string.goal_input_missing));
+            return;
+        }
+        LocalDate raceDate = DateText.parse(raceDateText);
+        LocalDate pbDate = DateText.parse(pbDateText);
+        if (raceDate == null || pbDate == null) {
+            showIssues(getString(R.string.goal_date_format_error));
             return;
         }
         if (goalSec <= 0 || pbSec <= 0) {
