@@ -98,6 +98,7 @@
 
                 <EditText
                     android:id="@+id/etGoalTime"
+                    android:importantForAutofill="no"
                     style="@style/Field"
                     android:digits="0123456789:"
                     android:inputType="number"
@@ -158,6 +159,7 @@
 
                 <EditText
                     android:id="@+id/etPbTime"
+                    android:importantForAutofill="no"
                     style="@style/Field"
                     android:digits="0123456789:"
                     android:inputType="number"
@@ -214,6 +216,7 @@
 
                 <EditText
                     android:id="@+id/etWeeklyKm"
+                    android:importantForAutofill="no"
                     style="@style/Field"
                     android:inputType="numberDecimal"
                     android:hint="@string/hint_km" />
@@ -233,6 +236,7 @@
 
                 <EditText
                     android:id="@+id/etLongestKm"
+                    android:importantForAutofill="no"
                     style="@style/Field"
                     android:inputType="numberDecimal"
                     android:hint="@string/hint_km" />

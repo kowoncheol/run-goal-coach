@@ -7,6 +7,7 @@ import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 
 import androidx.annotation.Nullable;
@@ -40,6 +41,7 @@ public class WeekChartView extends View {
     private final Paint dashed = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final DashPathEffect dash;
     private final float dp;
 
     private final int colorText1;
@@ -61,10 +63,11 @@ public class WeekChartView extends View {
         axis.setStrokeWidth(dp);
         dashed.setStyle(Paint.Style.STROKE);
         dashed.setStrokeWidth(1.2f * dp);
-        dashed.setPathEffect(new DashPathEffect(new float[] {3 * dp, 3 * dp}, 0));
+        dash = new DashPathEffect(new float[] {3 * dp, 3 * dp}, 0);
+        dashed.setPathEffect(dash);
         fill.setStyle(Paint.Style.FILL);
         text.setTextAlign(Paint.Align.CENTER);
-        text.setTextSize(10 * getResources().getDisplayMetrics().scaledDensity);
+        text.setTextSize(10 * TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1, getResources().getDisplayMetrics()));
         Typeface face = isInEditMode() ? null
                 : ResourcesCompat.getFont(context, R.font.barlow_condensed_medium);
         if (face != null) {
@@ -162,7 +165,7 @@ public class WeekChartView extends View {
                 dashed.setPathEffect(null);
                 dashed.setColor(colorAccent);
                 canvas.drawRect(x0, y, x1, base, dashed);
-                dashed.setPathEffect(new DashPathEffect(new float[] {3 * dp, 3 * dp}, 0));
+                dashed.setPathEffect(dash);
             } else {
                 dashed.setColor(state[i] == STATE_MISSED ? colorWarn : today ? colorAccent : colorText2);
                 canvas.drawRect(x0, y, x1, base, dashed);

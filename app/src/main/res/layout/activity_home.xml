@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 홈: 목표가 없으면 앱 소개, 있으면 대회까지 남은 날과 오늘 훈련 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -83,7 +84,7 @@
                     style="@style/Text.Value"
                     android:layout_width="28dp"
                     android:layout_height="wrap_content"
-                    android:text="1"
+                    android:text="@string/home_step_no_1"
                     android:textColor="@color/accent" />
 
                 <TextView
@@ -103,7 +104,7 @@
                     style="@style/Text.Value"
                     android:layout_width="28dp"
                     android:layout_height="wrap_content"
-                    android:text="2"
+                    android:text="@string/home_step_no_2"
                     android:textColor="@color/accent" />
 
                 <TextView
@@ -123,7 +124,7 @@
                     style="@style/Text.Value"
                     android:layout_width="28dp"
                     android:layout_height="wrap_content"
-                    android:text="3"
+                    android:text="@string/home_step_no_3"
                     android:textColor="@color/accent" />
 
                 <TextView
@@ -301,7 +302,7 @@
                         android:layout_height="24dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/text_2" />
+                        app:tint="@color/text_2" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
