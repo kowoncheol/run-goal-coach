@@ -28,4 +28,14 @@ public abstract class AppDatabase extends RoomDatabase {
         }
         return instance;
     }
+
+    /** 테스트에서 실제 파일 대신 메모리 DB를 쓰도록 바꾼다. */
+    static void replaceForTests(AppDatabase db) {
+        synchronized (AppDatabase.class) {
+            if (instance != null && instance != db) {
+                instance.close();
+            }
+            instance = db;
+        }
+    }
 }

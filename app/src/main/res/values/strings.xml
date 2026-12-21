@@ -51,6 +51,7 @@
     <!-- 지난 훈련 기록 -->
     <string name="history_title">Training Log</string>
     <string name="label_history">지난 훈련 기록</string>
+    <string name="label_last_week">지난주 결과 보기</string>
     <string name="history_empty">아직 지난 훈련 기록이 없어요. 한 주가 지나면 여기에 쌓여요.</string>
     <string name="label_total_runs">완료한 훈련</string>
     <string name="label_total_km">달린 거리</string>
@@ -75,12 +76,13 @@
     <string name="label_weekly">평소 주간 거리 (KM)</string>
     <string name="label_longest">최근 30일 최장 (KM)</string>
     <string name="label_days">훈련할 수 있는 요일</string>
-    <string name="hint_pick_date">날짜 선택</string>
+    <string name="hint_date">2027.03.21</string>
     <string name="hint_goal_time">49:59</string>
     <string name="hint_pb_time">60:00</string>
     <string name="hint_km">0</string>
     <string name="btn_season">시즌 계획 보기</string>
     <string name="goal_input_missing">모든 항목을 입력해 주세요.</string>
+    <string name="goal_date_format_error">날짜는 숫자 8자리로 입력해 주세요. 예: 20270321</string>
     <string name="goal_time_format_error">기록은 분:초 또는 시:분:초로 입력해 주세요. 예: 49:59, 1:55:00</string>
 
     <!-- 목표 입력 검사 -->

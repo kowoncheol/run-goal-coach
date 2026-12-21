@@ -137,6 +137,16 @@ public class AppFlowTest {
                 TextView issues = a.findViewById(R.id.tvIssues);
                 assertEquals(View.VISIBLE, issues.getVisibility());
                 assertEquals(a.getString(R.string.goal_input_missing), issues.getText().toString());
+
+                // 날짜도 숫자만 입력하면 점이 들어가고, 없는 날짜는 막는다.
+                EditText raceDate = a.findViewById(R.id.etRaceDate);
+                raceDate.setText("20270230");
+                assertEquals("2027.02.30", raceDate.getText().toString());
+                ((EditText) a.findViewById(R.id.etPbDate)).setText("20260901");
+                ((EditText) a.findViewById(R.id.etWeeklyKm)).setText("20");
+                ((EditText) a.findViewById(R.id.etLongestKm)).setText("8");
+                a.findViewById(R.id.btnNext).performClick();
+                assertEquals(a.getString(R.string.goal_date_format_error), issues.getText().toString());
             });
         }
 
