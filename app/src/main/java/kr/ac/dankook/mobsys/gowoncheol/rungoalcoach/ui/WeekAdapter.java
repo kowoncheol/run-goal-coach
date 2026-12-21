@@ -1,5 +1,6 @@
 package kr.ac.dankook.mobsys.gowoncheol.rungoalcoach.ui;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,6 +32,8 @@ public class WeekAdapter extends RecyclerView.Adapter<WeekAdapter.ViewHolder> {
         this.listener = listener;
     }
 
+    // 화면을 다시 읽을 때마다 목록 전체를 바꾸므로 전체 갱신을 쓴다.
+    @SuppressLint("NotifyDataSetChanged")
     public void submit(List<WeekSummary> newWeeks) {
         weeks.clear();
         weeks.addAll(newWeeks);

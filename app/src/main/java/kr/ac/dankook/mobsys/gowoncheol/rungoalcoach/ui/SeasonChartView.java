@@ -10,6 +10,7 @@ import android.graphics.Path;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 
 import androidx.annotation.Nullable;
@@ -42,6 +43,12 @@ public class SeasonChartView extends View {
     private final Paint hair = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // 그릴 때마다 새로 만들지 않도록 미리 만들어 두고 재사용한다.
+    private final Path path = new Path();
+    private final Path fillPath = new Path();
+    private final DashPathEffect maxLineDash;
+    private float[] xs = new float[0];
+    private float[] ys = new float[0];
     private final float dp;
     private final float sp;
 
@@ -53,7 +60,7 @@ public class SeasonChartView extends View {
     public SeasonChartView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         dp = getResources().getDisplayMetrics().density;
-        sp = getResources().getDisplayMetrics().scaledDensity;
+        sp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1, getResources().getDisplayMetrics());
         colorText1 = ContextCompat.getColor(context, R.color.text_1);
         colorText2 = ContextCompat.getColor(context, R.color.text_2);
         colorText3 = ContextCompat.getColor(context, R.color.text_3);
@@ -64,6 +71,7 @@ public class SeasonChartView extends View {
         line.setStrokeJoin(Paint.Join.ROUND);
         line.setColor(colorAccent);
         area.setStyle(Paint.Style.FILL);
+        maxLineDash = new DashPathEffect(new float[] {2 * dp, 4 * dp}, 0);
         hair.setStrokeWidth(dp);
         hair.setColor(ContextCompat.getColor(context, R.color.hair));
         Typeface face = isInEditMode() ? null
@@ -86,6 +94,8 @@ public class SeasonChartView extends View {
                         String currentLabel, String startSub, String raceSub) {
         boolean changed = !Arrays.equals(km, weeklyKm);
         this.km = weeklyKm.clone();
+        this.xs = new float[km.length];
+        this.ys = new float[km.length];
         this.phases = weekPhases.clone();
         this.currentIndex = currentIndex;
         this.currentLabel = currentLabel;
@@ -127,6 +137,14 @@ public class SeasonChartView extends View {
     }
 
     @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        // 채운 영역의 그라데이션은 높이가 바뀔 때만 다시 만든다.
+        area.setShader(new LinearGradient(0, 40 * dp, 0, h - 52 * dp,
+                (colorAccent & 0x00FFFFFF) | 0x8C000000, colorAccent & 0x00FFFFFF, Shader.TileMode.CLAMP));
+    }
+
+    @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         int n = km.length;
@@ -142,15 +160,13 @@ public class SeasonChartView extends View {
             max = Math.max(max, v);
         }
 
-        float[] xs = new float[n];
-        float[] ys = new float[n];
         for (int i = 0; i < n; i++) {
             xs[i] = left + (right - left) * i / (n - 1f);
             ys[i] = base - (float) (km[i] / max) * (base - top);
         }
 
         // 최댓값 기준선
-        hair.setPathEffect(new DashPathEffect(new float[] {2 * dp, 4 * dp}, 0));
+        hair.setPathEffect(maxLineDash);
         hair.setAlpha(110);
         canvas.drawLine(left, top, right, top, hair);
         hair.setPathEffect(null);
@@ -180,17 +196,15 @@ public class SeasonChartView extends View {
         }
 
         // 채운 영역과 곡선
-        Path path = new Path();
+        path.reset();
         path.moveTo(xs[0], ys[0]);
         for (int i = 1; i < n; i++) {
             path.lineTo(xs[i], ys[i]);
         }
-        Path fillPath = new Path(path);
+        fillPath.set(path);
         fillPath.lineTo(xs[n - 1], base);
         fillPath.lineTo(xs[0], base);
         fillPath.close();
-        area.setShader(new LinearGradient(0, top, 0, base,
-                (colorAccent & 0x00FFFFFF) | 0x8C000000, colorAccent & 0x00FFFFFF, Shader.TileMode.CLAMP));
         canvas.save();
         canvas.clipRect(0, 0, left + (right - left) * progress + 2 * dp, getHeight());
         canvas.drawPath(fillPath, area);
