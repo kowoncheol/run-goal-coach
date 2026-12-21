@@ -102,7 +102,6 @@
         <item name="android:textSize">24sp</item>
         <item name="android:textColor">@color/text_1</item>
         <item name="android:textColorHint">@color/text_3</item>
-        <item name="android:importantForAutofill">no</item>
     </style>
 
     <!-- 이어 붙인 선택 버튼 (10K / HALF, 완료 / 미완료) -->

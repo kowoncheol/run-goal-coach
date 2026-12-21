@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Run Goal Coach</string>
     <string name="title_app">Run Goal Coach</string>
 
@@ -25,6 +25,9 @@
     <!-- 홈 -->
     <string name="home_hero">RUN\nYOUR\nGOAL.</string>
     <string name="home_tagline">대회 목표에 맞춰 매주 훈련 계획을 짜고, 기록을 보고 다음 주 계획을 다시 짜 드려요.</string>
+    <string name="home_step_no_1">1</string>
+    <string name="home_step_no_2">2</string>
+    <string name="home_step_no_3">3</string>
     <string name="home_step_1">목표 대회와 지금 실력을 입력해요</string>
     <string name="home_step_2">이번 주 훈련 계획을 받아요</string>
     <string name="home_step_3">기록하면 다음 주 계획이 바뀌어요</string>
@@ -97,7 +100,7 @@
 
     <!-- 시즌 개요 -->
     <string name="season_title">Season · %1$s</string>
-    <string name="season_weeks">%1$d Weeks</string>
+    <string name="season_weeks" tools:ignore="PluralsCandidate">%1$d Weeks</string>
     <string name="label_goal">목표 기록</string>
     <string name="goal_big">SUB %1$s</string>
     <string name="grade_realistic">현실적인 목표</string>
