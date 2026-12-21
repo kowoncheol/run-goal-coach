@@ -53,6 +53,8 @@ public class MainActivity extends AppCompatActivity {
         int planned;
         double doneKm;
         PlannedWorkout next;
+        /** 바로 지난주에 계획이 있었으면 그 주 월요일. */
+        LocalDate lastWeek;
     }
 
     @Override
@@ -69,9 +71,11 @@ public class MainActivity extends AppCompatActivity {
         btnSecondary = findViewById(R.id.btnSecondary);
         View rowHistory = findViewById(R.id.rowHistory);
         rowHistory.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
+        View rowLastWeek = findViewById(R.id.rowLastWeek);
         View btnMore = findViewById(R.id.btnMore);
         btnMore.setOnClickListener(this::showMenu);
-        Motion.pressable(btnPrimary, btnSecondary, findViewById(R.id.cardToday), rowHistory, btnMore);
+        Motion.pressable(btnPrimary, btnSecondary, findViewById(R.id.cardToday), rowHistory,
+                rowLastWeek, btnMore);
     }
 
     @Override
@@ -127,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
         if (s.goal == null) {
             return s;
         }
+        s.lastWeek = repo.lastFinishedWeek(today);
         s.plan = repo.planForWeek(CoachRepository.monday(today), today);
         if (s.plan == null) {
             return s;
@@ -161,6 +166,15 @@ public class MainActivity extends AppCompatActivity {
         }
         groupIntro.setVisibility(View.GONE);
         groupDashboard.setVisibility(View.VISIBLE);
+
+        // 한 주가 끝난 뒤에도 지난주 판정과 기록을 홈에서 바로 볼 수 있게 한다.
+        View rowLastWeek = findViewById(R.id.rowLastWeek);
+        rowLastWeek.setVisibility(s.lastWeek != null ? View.VISIBLE : View.GONE);
+        if (s.lastWeek != null) {
+            LocalDate lastWeek = s.lastWeek;
+            rowLastWeek.setOnClickListener(v ->
+                    startActivity(FeedbackActivity.intent(this, lastWeek)));
+        }
 
         long days = CoachRepository.daysToRace(s.goal, today);
         ((TextView) findViewById(R.id.tvDday)).setText(days > 0 ? getString(R.string.dday, days)
