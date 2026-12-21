@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Run Goal Coach 최종 보고서</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono&display=block" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; font-size: 10.5pt; line-height: 1.75; color: #1d2124; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2px solid #1d2124; page-break-before: always; letter-spacing: -0.02em; }
+  h2 { font-size: 13pt; margin: 8mm 0 2mm; letter-spacing: -0.01em; }
+  h3 { font-size: 11pt; margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #c9ced2; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; line-height: 1.55; }
+  th { background: #eef0f1; font-weight: 500; }
+  code { font-family: 'Noto Sans Mono', monospace; font-size: 9pt; background: #f1f3f4; padding: 0 1mm; border-radius: 2px; }
+  .muted { color: #6a7176; font-size: 9pt; }
+
+  /* 표지 */
+  .cover { height: 247mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .top { margin-top: 30mm; }
+  .cover .course { font-size: 11pt; color: #6a7176; }
+  .cover .title { font-size: 34pt; font-weight: 700; letter-spacing: -0.03em; margin: 6mm 0 2mm; line-height: 1.2; }
+  .cover .sub { font-size: 14pt; color: #3a4044; }
+  .cover .accent { width: 24mm; height: 2mm; background: #e2492f; margin: 10mm 0; }
+  .cover table { width: 120mm; font-size: 10.5pt; }
+  .cover td { border: none; border-bottom: 1px solid #d8dcdf; padding: 2.5mm 0; }
+  .cover td:first-child { width: 30mm; color: #6a7176; }
+
+  /* 흐름도 */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 2mm; margin: 3mm 0 4mm; }
+  .flow .box { border: 1.2px solid #1d2124; border-radius: 2mm; padding: 1.8mm 3mm; font-size: 9.5pt; font-weight: 500; }
+  .flow .box.hot { background: #1d2124; color: #fff; }
+  .flow .arr { color: #9aa1a6; font-size: 11pt; }
+
+  /* 화면 설명 */
+  .screen { display: flex; gap: 6mm; margin: 3mm 0 6mm; page-break-inside: avoid; }
+  .shot { flex: none; width: 52mm; height: 112mm; border: 1.5px dashed #a9b0b5; border-radius: 3mm; display: flex; align-items: center; justify-content: center; text-align: center; color: #8a9196; font-size: 9pt; padding: 4mm; background: #fafbfb; }
+  .shot img { width: 100%; height: 100%; object-fit: contain; }
+  .screen .desc { flex: 1; }
+  .screen .desc h3 { margin-top: 0; }
+  figure { margin: 3mm 0 5mm; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #d8dcdf; }
+  figcaption { font-size: 9pt; color: #6a7176; margin-top: 1.5mm; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+  .note { border-left: 3px solid #c9ced2; padding: 1mm 0 1mm 3mm; color: #3a4044; margin: 2mm 0 4mm; }
+  .toc li { margin-bottom: 1.2mm; }
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<section class="cover">
+  <div class="top">
+    <div class="course">모바일 프로그래밍 최종 프로젝트 보고서</div>
+    <div class="title">Run Goal Coach</div>
+    <div class="sub">대회 목표에 맞춰 매주 훈련을 짜 주는 러닝 코칭 앱</div>
+    <div class="accent"></div>
+    <table>
+      <tr><td>학번</td><td>&nbsp;</td></tr>
+      <tr><td>이름</td><td>&nbsp;</td></tr>
+      <tr><td>제출일</td><td>2026년 12월 23일</td></tr>
+      <tr><td>소스 코드</td><td>https://github.com/kowoncheol/run-goal-coach</td></tr>
+      <tr><td>시연 영상</td><td>(YouTube 링크 추가 예정)</td></tr>
+    </table>
+  </div>
+  <div class="muted">Android Studio · Java · XML · Room</div>
+</section>
+
+<!-- 목차 -->
+<h1>목차</h1>
+<ol class="toc">
+  <li>프로젝트 개요</li>
+  <li>앱 사용 흐름</li>
+  <li>화면 구성</li>
+  <li>구현한 기능</li>
+  <li>훈련 규칙 설계</li>
+  <li>앱 설계</li>
+  <li>테스트와 검증</li>
+  <li>AI 도구 사용 내역</li>
+  <li>아쉬운 점과 개선 방향</li>
+</ol>
+
+<!-- 1 -->
+<h1>1. 프로젝트 개요</h1>
+
+<h2>1.1 만든 이유</h2>
+<p>러닝을 시작하면 "내년 봄 10K 대회에서 50분 안에 들어오기" 같은 목표는 쉽게 정할 수 있다. 하지만 그 목표를 위해 이번 주에 무엇을 얼마나 뛰어야 하는지는 혼자 정하기 어렵다. 훈련 기록을 남겨도 그 기록을 다음 주 훈련에 어떻게 반영해야 할지 알기 어렵다.</p>
+<p>Run Goal Coach는 이 문제를 풀기 위해 만든 앱이다. 대회 목표와 지금 실력을 입력하면 한 주 훈련 계획을 만들어 준다. 훈련을 마치고 결과를 기록하면 한 주가 끝날 때 실제로 얼마나 해냈는지 보고 다음 주 계획을 다시 조정한다.</p>
+
+<h2>1.2 주요 특징</h2>
+<ul>
+  <li>10K와 하프 마라톤 대회를 지원하고 대회 날짜까지의 훈련 시즌을 단계별로 나눈다.</li>
+  <li>개인 최고 기록으로 실력 점수(VDOT)를 계산해 훈련 종류마다 알맞은 페이스를 정한다.</li>
+  <li>한 주가 끝나면 완료율과 체감 난이도와 미완료 이유를 보고 다음 주 거리와 강도를 늘리거나 유지하거나 줄인다.</li>
+  <li>한 번에 뛰는 거리가 갑자기 늘면 부상 위험이 커진다는 연구를 반영해 훈련 거리에 안전 한도를 둔다.</li>
+  <li>인터넷 없이 휴대폰 안에서 모든 기능이 동작한다.</li>
+</ul>
+
+<h2>1.3 개발 환경</h2>
+<table>
+  <tr><th style="width:32mm">항목</th><th>내용</th></tr>
+  <tr><td>개발 도구</td><td>Android Studio</td></tr>
+  <tr><td>언어</td><td>Java 11 (화면은 XML 레이아웃)</td></tr>
+  <tr><td>지원 버전</td><td>Android 7.0 (API 24) 이상</td></tr>
+  <tr><td>데이터 저장</td><td>Room (휴대폰 안의 SQLite 데이터베이스)</td></tr>
+  <tr><td>주요 라이브러리</td><td>Material Components · RecyclerView · Room · Java 8+ API 디슈가링</td></tr>
+  <tr><td>테스트</td><td>JUnit 4 단위 테스트 97개</td></tr>
+  <tr><td>소스 코드</td><td>GitHub 공개 저장소 (https://github.com/kowoncheol/run-goal-coach)</td></tr>
+</table>
+
+<!-- 2 -->
+<h1>2. 앱 사용 흐름</h1>
+<p>처음 앱을 켜면 홈 화면에서 앱 소개를 보고 목표를 설정한다. 목표를 저장한 뒤에는 매주 아래 흐름이 반복된다.</p>
+<div class="flow">
+  <span class="box">홈</span><span class="arr">→</span>
+  <span class="box">목표 설정</span><span class="arr">→</span>
+  <span class="box">시즌 개요</span><span class="arr">→</span>
+  <span class="box hot">이번 주 계획</span><span class="arr">→</span>
+  <span class="box">훈련 결과 입력</span><span class="arr">→</span>
+  <span class="box">주간 피드백</span><span class="arr">→</span>
+  <span class="box hot">다음 주 계획</span>
+</div>
+<p>목표 설정 화면에서 입력을 마치면 바로 저장하지 않고 시즌 개요 화면을 먼저 보여 준다. 여기서 목표가 현실적인지와 대회까지 훈련량이 어떻게 바뀌는지 확인한 뒤 시작할 수 있다.</p>
+<p>이번 주 계획 화면에서 요일을 누르면 그날 훈련 결과를 기록한다. 주간 피드백 화면은 지금까지의 기록으로 한 주를 판정하고 다음 주에 어떻게 할지 알려 준다. 이 판정은 다음 주 계획을 만들 때 자동으로 반영된다.</p>
+<p>홈 화면에서는 대회까지 남은 날과 오늘 할 훈련을 바로 볼 수 있다. 지난 주 기록은 홈의 지난 훈련 기록 메뉴에서 따로 모아 본다. 홈 오른쪽 위 메뉴에서는 목표를 고치거나 모든 기록을 지우고 처음부터 다시 시작할 수 있다.</p>
+
+<!-- 3 -->
+<h1>3. 화면 구성</h1>
+<p class="muted">화면은 모두 Android 에뮬레이터에서 캡처한 것이다.</p>
+
+<div class="screen">
+  <div class="shot">홈 (처음 실행)<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.1 홈 (처음 실행)</h3>
+    <p>목표가 없을 때 보이는 첫 화면이다. 처음 켜자마자 입력 화면이 나오면 어색해서 앱 소개 화면을 따로 만들었다.</p>
+    <p>큰 글씨로 앱의 목적을 보여 주고 사용 순서를 세 단계로 설명한다. 아래의 목표 설정하기 버튼을 누르면 목표 설정 화면으로 간다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">목표 설정<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.2 목표 설정</h3>
+    <p>대회 정보와 현재 실력과 훈련 습관을 세 묶음으로 나누어 입력한다.</p>
+    <ul>
+      <li>대회: 거리(10K 또는 하프)와 날짜와 목표 기록</li>
+      <li>현재 실력: 최고 기록의 거리(5K·10K·하프)와 기록과 날짜</li>
+      <li>훈련 습관: 평소 주간 거리와 최근 30일 동안 가장 길게 뛴 거리와 훈련할 수 있는 요일</li>
+    </ul>
+    <p>기록 칸은 숫자만 입력하면 콜론이 자동으로 들어간다. 4523을 입력하면 45:23이 되고 15500을 입력하면 1:55:00이 된다. 입력값이 범위를 벗어나면 화면 아래에 이유를 보여 준다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">시즌 개요<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.3 시즌 개요</h3>
+    <p>목표를 저장하기 전에 보여 주는 확인 화면이다. 목표 기록이 남은 기간에 비해 현실적인지 도전적인지 무리한지 판정하고 추천 기록을 함께 보여 준다.</p>
+    <p>가운데 그래프는 매주 계획대로 진행했을 때의 예상 주간 거리다. 가로는 시작 주부터 대회 주까지이고 세로는 그 주에 뛸 총거리다. 단계가 바뀌는 지점과 지금 위치가 표시된다. 주간 거리가 한도 때문에 더 늘지 않으면 그 이유를 그래프 아래에 알려 준다.</p>
+    <p>이대로 시작을 누르면 목표가 저장되고 이번 주 계획이 열린다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">홈 (목표 설정 후)<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.4 홈 (목표 설정 후)</h3>
+    <p>대회까지 남은 날을 가장 크게 보여 준다. 그 아래에 오늘 할 훈련이 있고 누르면 바로 결과 입력 화면으로 간다. 쉬는 날이면 다음 훈련이 언제인지 알려 준다.</p>
+    <p>이번 주에 완료한 횟수와 뛴 거리를 보여 주고 지난 훈련 기록으로 가는 메뉴가 있다. 오른쪽 위 메뉴에는 목표 수정과 처음부터 다시 시작이 있다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">이번 주 계획<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.5 이번 주 계획</h3>
+    <p>위쪽에 주차와 훈련 단계와 계획 거리와 대회까지 남은 날이 있다. 그 아래 그래프는 요일별 계획 거리다. 아직 기록하지 않은 훈련은 점선으로 그리고 완료한 훈련은 색을 채운다. 미완료는 노란색으로 표시한다.</p>
+    <p>목록에는 요일마다 훈련 종류와 페이스와 거리 또는 시간이 나온다. 요일을 누르면 결과 입력 화면으로 간다. 왼쪽 위 집 모양 버튼을 누르면 홈으로 돌아간다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">훈련 결과 입력<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.6 훈련 결과 입력</h3>
+    <p>맨 위에 그날 처방을 크게 보여 준다. 인터벌이라면 400M × 3처럼 보이고 페이스와 한 번 뛰는 시간과 회복 조깅 거리가 함께 나온다.</p>
+    <p>완료와 미완료 중 하나를 고른다. 완료하면 실제 거리와 시간을 입력하고 체감 난이도를 1부터 5까지 고른다. 미완료라면 이유를 고른다. 이유는 시간 부족과 너무 힘듦과 통증과 날씨나 기타 네 가지다. 이유에 따라 다음 주 판정이 달라진다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">주간 피드백<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.7 주간 피드백</h3>
+    <p>그 주의 완료율을 가장 크게 보여 준다. 완료 횟수와 실제 거리와 어려웠던 훈련과 미완료한 훈련을 정리한다.</p>
+    <p>NEXT WEEK 아래에는 다음 주 판정을 짧은 제목과 한 문장으로 보여 준다. 예를 들어 3번 중 2번을 완료하고 하루는 시간이 없어 못 뛰었다면 완료율 67%와 함께 "강도 유지"가 나온다. NOTES에는 요일을 다시 확인해 보라는 것 같은 추가 안내가 나온다.</p>
+  </div>
+</div>
+
+<div class="screen">
+  <div class="shot">지난 훈련 기록<br>최종 캡처로 교체</div>
+  <div class="desc">
+    <h3>3.8 지난 훈련 기록</h3>
+    <p>지금까지 완료한 훈련 수와 달린 거리를 위에 보여 준다. 아래에는 지난 주들이 최근 주부터 목록으로 나온다. 각 주에는 주차와 단계와 날짜와 판정과 완료 수와 거리가 있다.</p>
+    <p>주를 누르면 그 주의 요일별 처방과 기록을 다시 볼 수 있다. 기록 내보내기 버튼을 누르면 전체 기록을 CSV 파일로 저장한다.</p>
+  </div>
+</div>
+
+<!-- 4 -->
+<h1>4. 구현한 기능</h1>
+
+<h2>4.1 실력 점수와 훈련 페이스</h2>
+<p>실력은 Jack Daniels의 VDOT 공식으로 계산한다. VDOT는 대회 기록으로 구하는 실력 점수로 점수 하나로 다른 거리의 예상 기록과 훈련 페이스를 함께 구할 수 있다. 공식이 공개되어 있어 앱 안에서 직접 계산한다. 예를 들어 10K를 60분에 뛰는 사람은 VDOT가 약 32다.</p>
+<table>
+  <tr><th style="width:36mm">훈련 종류</th><th style="width:32mm">강도 (VDOT 대비)</th><th>10K 60분 러너 예시</th></tr>
+  <tr><td>가벼운 달리기</td><td>E 구간 가운데</td><td>약 7'07" ~ 7'27" /km</td></tr>
+  <tr><td>회복 달리기</td><td>E 구간 느린 쪽</td><td>약 7'24" ~ 7'39" /km</td></tr>
+  <tr><td>긴 거리 달리기</td><td>E 구간 가운데</td><td>가벼운 달리기와 같음</td></tr>
+  <tr><td>지속주</td><td>88%</td><td>6'03" /km</td></tr>
+  <tr><td>인터벌</td><td>97.5%</td><td>5'34" /km (입문 단계는 5K 예상 페이스 5'46")</td></tr>
+</table>
+<p>처음에는 E 구간 전체(65~74%)를 그대로 보여 줬는데 폭이 30초가 넘어 따라 뛰기 어려웠다. 그래서 가벼운 달리기는 가운데 20초 폭만 보여 주고 회복 달리기는 가장 느린 쪽 15초 폭을 보여 주도록 바꿨다.</p>
+
+<h2>4.2 주간 계획 생성</h2>
+<h3>훈련 단계</h3>
+<p>대회까지의 기간을 기초기와 강화기와 테이퍼기로 나눈다. 테이퍼기는 대회 전 마지막 2주다. 나머지 기간의 앞 40%는 기초기이고 뒤 60%는 강화기다. 기초기에는 가벼운 달리기 위주로 몸을 만들고 강화기에는 지속주와 인터벌을 번갈아 넣는다.</p>
+<h3>요일 배치</h3>
+<p>훈련할 수 있는 요일 수에 따라 훈련 종류를 정한다. 긴 거리 달리기는 주말을 먼저 고른다. 힘든 훈련끼리 붙지 않도록 지속주와 인터벌은 긴 거리 달리기에서 가장 멀리 떨어진 날에 둔다. 이때 일요일 다음 날은 다음 주 월요일로 보고 간격을 계산한다.</p>
+<h3>거리 배분</h3>
+<p>긴 거리 달리기와 질 훈련을 먼저 정하고 남은 거리를 가벼운 달리기 날에 나눈다. 질 훈련이나 긴 거리 다음 날의 가벼운 달리기는 회복 달리기로 바꾸고 다른 날의 70% 길이만 뛴다. 가벼운 달리기는 최소 20분이고 그 주 긴 거리 달리기의 75%를 넘지 않는다.</p>
+<h3>안전 규칙</h3>
+<ul>
+  <li>어떤 훈련도 최근 30일 동안 가장 길게 뛴 거리의 1.1배를 넘지 않는다.</li>
+  <li>주간 거리는 피드백이 좋을 때만 한 번에 최대 10% 늘린다.</li>
+  <li>인터벌과 지속주는 주간 거리의 일정 비율 안에서만 처방한다.</li>
+  <li>2주 이상 쉬었다가 돌아오면 마지막 계획의 80%로 다시 시작한다.</li>
+</ul>
+<h3>인터벌 단계</h3>
+<p>인터벌은 400m와 800m와 1000m의 세 단계로 나눈다. 모든 사용자는 400m 3회에서 시작한다. 인터벌을 할 때마다 1회씩 늘리고 단계의 최대 횟수에 닿으면 다음 단계로 넘어간다. 회복 조깅은 반복 거리의 절반이다. 직전 인터벌이 어려웠다면 늘리지 않고 매우 어려웠다면 1회 줄인다.</p>
+<h3>테이퍼</h3>
+<p>대회 전 2주 동안 주간 거리를 40%와 60% 줄인다. 강도와 훈련 요일 수는 그대로 둔다. 대회 주에는 대회 전날을 쉬고 질 훈련은 한 번만 한다.</p>
+
+<h2>4.3 주간 피드백 판정</h2>
+<p>완료율은 완료한 훈련을 완료와 미완료를 더한 수로 나눠 구한다. 기록을 입력하지 않은 훈련과 날씨 때문에 못 한 훈련은 계산에서 뺀다. 기록이 없다고 실패로 보지 않기 위해서다. 판정은 아래 표를 위에서부터 확인해 처음 맞는 하나만 적용한다.</p>
+<table>
+  <tr><th style="width:8mm">순서</th><th>조건</th><th style="width:22mm">판정</th><th style="width:50mm">다음 주</th></tr>
+  <tr><td>1</td><td>미완료 이유에 통증이 있음</td><td>회복</td><td>거리 20% 감소 · 질 훈련을 가벼운 달리기로</td></tr>
+  <tr><td>2</td><td>매우 어려움과 힘들어서 못 한 훈련이 합쳐서 2번 이상</td><td>감소</td><td>거리 10% 감소</td></tr>
+  <tr><td>3</td><td>위 신호가 1번 있거나 완료율 80% 이상인데 어려움이 있음</td><td>유지</td><td>그대로</td></tr>
+  <tr><td>4</td><td>완료율 80% 이상이고 모두 적당 이하</td><td>증가</td><td>거리 최대 10% 증가</td></tr>
+  <tr><td>5</td><td>완료율 80% 미만</td><td>유지</td><td>그대로 · 요일 확인 안내</td></tr>
+</table>
+<p>체감 난이도를 기록하지 않은 훈련이 있으면 거리를 늘리지 않는다. 2주 연속 모든 훈련이 쉬웠다면 페이스를 5초 빠르게 하고 2주 연속 힘들었다면 5초 느리게 한다.</p>
+
+<h2>4.4 시즌 예상 그래프</h2>
+<p>시즌 개요의 그래프는 계획 생성기를 대회 주까지 한 주씩 미리 돌려서 그린다. 매주 계획을 편하게 완료한다고 가정하므로 실제 계획은 피드백에 따라 더 낮아질 수 있다. 그래서 그래프 제목을 예상 주간 거리로 붙이고 아래에 설명을 넣었다.</p>
+
+<h2>4.5 입력 검사와 기록 자동 입력</h2>
+<p>대회 날짜는 10K는 4주 이후 하프는 6주 이후부터 고를 수 있다. 목표 기록과 최고 기록과 주간 거리는 상식적인 범위 안에서만 받는다. 목표 기록은 현재 예상 기록보다 빨라야 한다. 기록 칸에서는 숫자만 입력해도 오른쪽부터 초와 분과 시간으로 나눠 콜론을 넣는다.</p>
+
+<h2>4.6 기록 관리</h2>
+<p>지난 훈련 기록 화면에서 주별 기록을 다시 볼 수 있다. 기록 내보내기는 전체 기록을 CSV 파일로 앱 전용 저장소에 저장한다. 홈 메뉴의 처음부터 다시 시작은 확인 창을 거친 뒤 목표와 계획과 기록과 설정을 모두 지운다.</p>
+
+<h2>4.7 UI 애니메이션</h2>
+<ul>
+  <li>버튼을 누르면 96% 크기로 살짝 줄어든다. 손을 떼면 조금 튀어 오르듯 원래 크기로 돌아온다. 누르기 전의 예비동작과 놓은 뒤의 따라오는 동작을 표현했다.</li>
+  <li>시즌 그래프는 천천히 시작해서 천천히 끝나는 Material 표준 곡선으로 1.2초 동안 왼쪽부터 그려진다. 거의 다 그려질 무렵 현재 위치와 대회 표시가 나타난다.</li>
+  <li>이번 주 그래프는 월요일부터 막대가 하나씩 차례로 올라온다.</li>
+  <li>같은 화면으로 돌아올 때마다 반복되지 않도록 데이터가 바뀌었을 때만 움직인다. 휴대폰에서 애니메이션을 끄면 그 설정을 따른다.</li>
+</ul>
+
+<!-- 5 -->
+<h1>5. 훈련 규칙 설계</h1>
+<p>훈련 규칙은 앱의 핵심이라 코드를 쓰기 전에 먼저 정리했다. 규칙마다 근거가 얼마나 확실한지 네 단계로 표시했다. 연구는 논문이나 메타분석으로 확인한 내용이다. 코칭은 널리 쓰이는 훈련 체계에서 가져온 내용이다. 확인 필요는 널리 인용되지만 원문을 확인하지 못한 내용이다. 가정은 이 앱에서 직접 정한 값이다. 전체 규칙은 저장소의 <code>docs/training-rules.md</code>에 있다.</p>
+
+<h2>5.1 참고한 근거</h2>
+<table>
+  <tr><th style="width:58mm">자료</th><th>내용과 사용한 곳</th></tr>
+  <tr><td>Daniels' Running Formula (VDOT)</td><td>기록으로 실력 점수와 훈련 페이스를 계산하는 공식. 페이스 계산과 목표 판정에 사용</td></tr>
+  <tr><td>Bosquet 외 (2007) 테이퍼 메타분석</td><td>약 2주 동안 훈련량을 41~60% 줄이고 강도는 유지할 때 효과가 가장 컸다. 테이퍼 규칙에 사용</td></tr>
+  <tr><td>Frandsen 외 (2025) BJSM 러너 5205명 연구</td><td>한 번 뛴 거리가 최근 30일 최장 거리보다 10% 넘게 길면 부상 위험이 커졌다. 급증 방지 규칙에 사용</td></tr>
+  <tr><td>Buist 외 (2008) 10% 규칙 실험</td><td>주간 거리 10% 규칙은 부상 예방 효과가 뚜렷하지 않았다. 주간 상한을 없애는 근거로 사용</td></tr>
+  <tr><td>Hal Higdon 초보 훈련 계획</td><td>하프 긴 거리 달리기 최대치와 400m 인터벌 진행 방식 참고</td></tr>
+</table>
+
+<h2>5.2 근거를 바탕으로 직접 정한 규칙</h2>
+<p>조사한 자료를 그대로 옮기지 않고 초보 러너가 쓰는 앱에 맞게 다시 정했다.</p>
+<table>
+  <tr><th style="width:62mm">근거</th><th>직접 정한 규칙</th></tr>
+  <tr><td>Daniels 인터벌은 3~5분 길이의 반복을 기준으로 한다</td><td>초보자는 400m부터 시작하도록 400m와 800m와 1000m의 3단계로 나누고 회복은 200m 조깅처럼 거리로 정했다</td></tr>
+  <tr><td>10% 규칙은 근거가 약하고 한 번의 급증이 더 위험하다</td><td>주간 거리 상한을 없애고 1회 훈련 한도와 급증 방지 규칙으로 안전을 지키도록 했다</td></tr>
+  <tr><td>VDOT는 다른 거리 기록으로도 계산할 수 있다</td><td>대회 기록이 아니어도 개인 최고 기록을 받도록 했고 대상 대회에 하프를 추가했다</td></tr>
+  <tr><td>힘든 신호는 판정에 반영해야 한다</td><td>매우 어려움이 한 번이면 유지하고 두 번부터 거리를 줄이도록 했다</td></tr>
+  <tr><td>하프는 준비 기간이 더 필요하다</td><td>하프의 최소 준비 기간을 6주로 정했다</td></tr>
+  <tr><td>E 구간 페이스 폭이 30초 이상이다</td><td>에뮬레이터로 써 보니 너무 넓어서 20초 폭으로 줄이고 회복 달리기를 따로 만들었다</td></tr>
+</table>
+
+<!-- 6 -->
+<h1>6. 앱 설계</h1>
+
+<h2>6.1 구조</h2>
+<p>코드는 세 부분으로 나눴다.</p>
+<table>
+  <tr><th style="width:30mm">패키지</th><th>역할</th><th style="width:22mm">파일 수</th></tr>
+  <tr><td><code>core</code></td><td>VDOT 계산과 계획 생성과 피드백 판정과 입력 검사. 안드로이드 기능을 쓰지 않는 순수 Java</td><td>34</td></tr>
+  <tr><td><code>data</code></td><td>Room 엔티티와 DAO와 데이터베이스. core와 데이터베이스를 잇는 CoachRepository</td><td>10</td></tr>
+  <tr><td><code>ui</code> 와 화면</td><td>Activity 7개와 그래프 View와 RecyclerView 어댑터와 공통 도우미</td><td>17</td></tr>
+</table>
+<p>훈련 규칙은 계산이 복잡하고 실수하기 쉬워서 core를 안드로이드와 분리했다. 덕분에 화면 없이 JUnit으로 규칙을 하나씩 검증할 수 있었다. 화면 쪽 코드는 core가 돌려준 결과를 보여 주기만 한다.</p>
+
+<h2>6.2 데이터베이스</h2>
+<table>
+  <tr><th style="width:38mm">테이블</th><th>저장하는 내용</th></tr>
+  <tr><td>goal</td><td>대회 거리와 날짜와 목표 기록. 최고 기록과 날짜. 주간 거리와 최장 거리. 가능 요일. 시작일</td></tr>
+  <tr><td>weekly_plan</td><td>한 주 계획의 단계와 기준 거리. 그 계획을 만들 때 쓴 지난 기록 요약</td></tr>
+  <tr><td>planned_workout</td><td>요일별 처방. 종류와 거리와 시간과 페이스와 인터벌 구성</td></tr>
+  <tr><td>workout_result</td><td>날짜별 결과. 완료 여부와 실제 거리와 시간과 체감 난이도와 미완료 이유</td></tr>
+  <tr><td>weekly_feedback</td><td>주간 판정 결과와 다음 주 계획에 넘길 요약</td></tr>
+</table>
+<p>계획은 만들 때의 처방을 그대로 저장한다. 나중에 규칙이 바뀌어도 지난 주 처방은 바뀌지 않아서 그때 받은 계획과 판정이 서로 맞게 남는다.</p>
+
+<h2>6.3 수업 내용 활용</h2>
+<p>수업에서 배운 내용 중 앱에 꼭 필요한 곳에만 사용했다. 카메라와 네트워크와 Firebase는 이 앱의 기능과 맞지 않아 넣지 않았다.</p>
+<table>
+  <tr><th style="width:48mm">수업 내용</th><th>사용한 곳</th></tr>
+  <tr><td>Room (5주차)</td><td>목표와 계획과 기록과 피드백 저장</td></tr>
+  <tr><td>SharedPreferences (5주차)</td><td>처음 실행할 때 사용법 안내를 한 번만 보여 주기</td></tr>
+  <tr><td>파일 입출력 (5주차)</td><td>FileOutputStream으로 훈련 기록 CSV 파일 저장</td></tr>
+  <tr><td>Thread와 Handler (6주차)</td><td>데이터베이스 작업은 백그라운드 스레드에서 하고 결과는 메인 스레드의 Handler로 메시지를 보내 화면에 반영 (BackgroundTask 클래스)</td></tr>
+  <tr><td>RecyclerView (10주차)</td><td>이번 주 요일 목록과 지난 훈련 기록의 주 목록 (Adapter와 ViewHolder)</td></tr>
+</table>
+
+<h2>6.4 디자인</h2>
+<p>러닝 기록 포스터처럼 숫자가 먼저 보이는 화면을 목표로 했다. 여러 레퍼런스를 보고 시안 세 가지를 비교한 뒤 어두운 하늘색 바탕에 붉은 계열 강조색 하나를 쓰는 방향으로 정했다.</p>
+<ul>
+  <li>색: 바탕은 해 질 녘 하늘 같은 짙은 청회색 그라데이션이고 강조색은 #F0553A 하나만 쓴다. 미완료는 호박색으로 구분한다.</li>
+  <li>글꼴: 숫자와 영문은 Barlow Condensed(SIL 오픈 폰트 라이선스)를 쓰고 한글은 휴대폰 기본 글꼴을 쓴다.</li>
+  <li>구성: 화면마다 가장 중요한 숫자 하나를 크게 보여 준다. 위쪽에는 작은 정보 글자를 두고 주요 버튼은 엄지로 누르기 쉽게 화면 아래에 고정했다.</li>
+</ul>
+<figure>
+  <img src="img/design-preview.png" alt="디자인 시안">
+  <figcaption>그림 1. 최종으로 고른 디자인 시안. 실제 앱은 이후 홈 화면과 지난 기록 화면이 추가되었다.</figcaption>
+</figure>
+
+<!-- 7 -->
+<h1>7. 테스트와 검증</h1>
+
+<h2>7.1 단위 테스트</h2>
+<p>core의 규칙은 JUnit으로 테스트했다. 기대값은 코드에서 다시 계산하지 않고 Daniels VDOT 표의 값이나 규칙 문서의 예시처럼 따로 정해진 값을 썼다. 예를 들어 10K 50분 03초는 VDOT 40이어야 한다는 식이다.</p>
+<table>
+  <tr><th>테스트 클래스</th><th>확인하는 내용</th><th style="width:16mm">개수</th></tr>
+  <tr><td>WeeklyVolumeAndScheduleTest</td><td>판정에 따른 거리 조정 · 테이퍼 · 대회 주 · 요일 배치</td><td>19</td></tr>
+  <tr><td>FeedbackJudgeTest</td><td>완료율과 판정표 1~5번과 예외</td><td>16</td></tr>
+  <tr><td>IntervalPlanningTest</td><td>인터벌 단계와 횟수 진행</td><td>10</td></tr>
+  <tr><td>TimeTextTest</td><td>기록 읽기와 숫자 자동 입력</td><td>8</td></tr>
+  <tr><td>TrainingHistoryTest · InputValidatorTest</td><td>다음 주로 넘기는 요약 · 입력 검사</td><td>14</td></tr>
+  <tr><td>SeasonProjectionTest</td><td>시즌 예상과 주간 거리 정체 판단</td><td>6</td></tr>
+  <tr><td>그 밖의 7개 클래스</td><td>VDOT · 페이스 · 목표 판정 · 회복 달리기 · 저장값 복원 · CSV</td><td>24</td></tr>
+  <tr><td colspan="2"><b>합계 (14개 클래스)</b></td><td><b>97</b></td></tr>
+</table>
+
+<h2>7.2 에뮬레이터 테스트와 수정</h2>
+<p>앱은 Android Studio 에뮬레이터에서 직접 실행하며 확인했다. 써 보면서 어색한 점을 찾고 고쳤다.</p>
+<table>
+  <tr><th style="width:68mm">써 보며 발견한 문제</th><th>고친 내용</th></tr>
+  <tr><td>앱을 켜자마자 입력 화면이 나와 어색하다</td><td>앱 소개와 대시보드가 있는 홈 화면 추가</td></tr>
+  <tr><td>기록을 입력할 때 콜론까지 치기 번거롭다</td><td>숫자만 입력하면 콜론 자동 입력</td></tr>
+  <tr><td>버튼을 눌렀을 때 반응이 밋밋하다</td><td>버튼과 그래프 애니메이션 추가</td></tr>
+  <tr><td>가벼운 달리기만 반복되고 페이스 폭이 너무 넓다</td><td>회복 달리기 추가 · 페이스 폭 20초로 축소</td></tr>
+  <tr><td>계획 화면에서 홈으로 가기 어렵고 주 이동 화살표가 복잡하다</td><td>홈 버튼 추가 · 지난 기록 화면을 따로 만듦</td></tr>
+  <tr><td>목표를 고치거나 처음부터 다시 하기 어렵다</td><td>홈 메뉴에 목표 수정과 초기화 추가</td></tr>
+  <tr><td>시즌 그래프가 무엇을 뜻하는지 알기 어렵다</td><td>그래프 제목과 대회 표시와 정체 안내 추가</td></tr>
+  <tr><td>16주 시즌 시뮬레이션에서 가벼운 달리기가 115분까지 늘어 긴 거리 달리기보다 길어졌다</td><td>가벼운 달리기 상한과 대회 주 규칙 추가</td></tr>
+</table>
+
+<!-- 8 -->
+<h1>8. AI 도구 사용 내역</h1>
+
+<h2>8.1 사용한 도구</h2>
+<table>
+  <tr><th style="width:38mm">항목</th><th>내용</th></tr>
+  <tr><td>도구</td><td>Claude Code (Anthropic)</td></tr>
+  <tr><td>사용 기간</td><td>2026년 11월 29일부터 12월 10일까지 개발에 사용했고 12월 21일에 보고서 정리에 사용했다</td></tr>
+  <tr><td>사용 방법</td><td>웹의 Claude Code 클라우드 세션을 이 프로젝트의 GitHub 저장소에 연결해 대화로 작업했다</td></tr>
+  <tr><td>함께 쓴 기능</td><td>질문으로 기획을 검증하는 기능 · 테스트를 먼저 쓰는 개발 기능 · 디자인 플러그인 (시안 제작)</td></tr>
+</table>
+
+<h2>8.2 작업 방식</h2>
+<p>AI는 GitHub 저장소에서 작업 브랜치를 만들어 코드를 쓰고 풀 리퀘스트(PR)로 올렸다. 나는 PR 내용을 확인하고 병합한 뒤 Android Studio에서 받아 에뮬레이터로 실행했다. 실행하면서 발견한 문제나 바꾸고 싶은 점을 스크린샷과 함께 전달하면 AI가 다시 고쳤다. 이 과정으로 PR 7개를 병합했다.</p>
+<p>AI가 작업한 환경에는 Android SDK가 없어서 AI는 앱을 직접 빌드하거나 실행할 수 없었다. 그래서 앱의 실제 동작은 모두 내가 에뮬레이터에서 확인했다. AI는 core 규칙을 JUnit 테스트로 검증했다. AI가 만든 커밋에는 공동 작성자로 Claude가 표시되어 있어 저장소 기록에서 확인할 수 있다.</p>
+
+<div class="keep">
+<h2>8.3 역할 구분</h2>
+<table>
+  <tr><th style="width:24mm">구분</th><th>직접 한 부분</th><th>AI가 맡은 부분</th></tr>
+  <tr><td>기획과 구조</td><td>앱 아이디어와 전체 틀. 화면 구성과 흐름과 버튼 위치. 홈과 지난 기록 화면과 홈 버튼과 목표 수정과 초기화 메뉴 같은 화면 추가와 수정</td><td>기획에 대한 질문과 검증</td></tr>
+  <tr><td>훈련 규칙</td><td>AI가 조사한 근거를 바탕으로 나만의 훈련 규칙 설계 (5.2절)</td><td>근거 자료 조사 · 선택지와 추천안 제시 · 규칙 문서 정리</td></tr>
+  <tr><td>UI 설계</td><td>디자인 레퍼런스 선정 · 최종 디자인 방향과 색 결정 · 써 보며 어색한 부분 수정 요청</td><td>결정한 방향에 맞춘 시안 이미지 제작 · 테마와 레이아웃 XML 구현</td></tr>
+  <tr><td>UI 애니메이션</td><td>필요한 애니메이션 요청 (예비동작 · 슬로우 인과 슬로우 아웃)</td><td>버튼과 그래프 애니메이션 설계와 구현</td></tr>
+  <tr><td>코드와 테스트</td><td>Android Studio 프로젝트 생성 · GitHub 연결 · 에뮬레이터 실행과 테스트 · PR 확인과 병합</td><td>계획 생성과 피드백 판정 로직 · Room · Activity 코드 · JUnit 테스트 작성</td></tr>
+  <tr><td>수업 내용</td><td>수업 자료 제공 · 억지로 넣지 않고 필요한 곳에만 쓰도록 범위 결정</td><td>Thread와 Handler · RecyclerView · SharedPreferences · 파일 입출력 적용</td></tr>
+  <tr><td>보고서</td><td>역할 구분과 내용 확인 · 에뮬레이터 스크린샷 · 최종 검토</td><td>보고서 초안 작성 · 저장소 기록과 대조해 사실 확인</td></tr>
+</table>
+</div>
+
+<h2>8.4 AI의 제안을 그대로 따르지 않은 예</h2>
+<ul>
+  <li>처음 기획은 10K만 다뤘지만 훈련 기준을 정하면서 하프까지 지원하기로 넓혔다.</li>
+  <li>AI가 주간 거리 상한을 제안했지만 근거를 다시 확인하고 상한을 없앴다.</li>
+  <li>인터벌 규칙을 정할 때 초보자가 할 수 있는 400m 인터벌과 200m 조깅처럼 거리로 정하는 회복 방식 자료를 다시 찾아 달라고 해서 규칙을 바꿨다.</li>
+  <li>수업 자료의 기능 중 카메라와 날씨 API와 Firebase는 앱에 맞지 않아 넣지 않기로 했다.</li>
+  <li>디자인은 AI의 첫 시안을 쓰지 않고 직접 고른 레퍼런스로 시안을 다시 만들게 해서 정했다.</li>
+</ul>
+
+<!-- 9 -->
+<h1>9. 아쉬운 점과 개선 방향</h1>
+<ul>
+  <li>CSV 기록은 앱 전용 저장소에 저장되어 휴대폰 파일 앱에서 찾기 어렵다. 저장 위치를 사용자가 직접 고르는 방식으로 바꾸면 더 쓸모 있을 것이다.</li>
+  <li>"유지" 판정이 여러 주 연속으로 나와도 따로 알려 주지 않는다. 몇 주 연속이면 요일을 바꿔 보라는 안내를 추가할 수 있다.</li>
+  <li>이번 주 그래프에 점선과 색의 의미를 알려 주는 범례가 없다.</li>
+  <li>목표 판정 비율과 회복 달리기 길이 같은 일부 값은 근거가 약한 가정이다. 실제 사용자 기록을 모은다면 다시 맞춰 볼 수 있다.</li>
+  <li>GPS 측정이나 워치 연동 없이 직접 입력해야 한다. 다음 버전에서는 측정 앱과 연동하는 방법을 생각해 볼 수 있다.</li>
+  <li>이 앱의 계획은 목표 달성을 보장하지 않고 부상을 진단하지 않는다. 통증이 있으면 쉬고 전문가와 상담하도록 안내한다.</li>
+</ul>
+
+</body>
+</html>
